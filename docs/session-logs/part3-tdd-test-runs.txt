@@ -31,3 +31,12 @@ FAILED tests/unit/test_coupling.py::test_large_commits_do_not_count_toward_revis
 ===== AC3 GREEN: pytest -q =====
 50 passed in 1.68s
 
+===== AC4 RED: pytest -q tests/unit/test_coupling.py =====
+E       AssertionError: assert [('a.py', 'b.....py', 'd.py')] == [('a.py', 'b.py')]
+E       AssertionError: assert [CouplingResu...module=False)] == []
+E       AssertionError: assert [('x.py', 'y.....py', 100, 2)] == [('c.py', 'd....o.py', 66, 1)]
+FAILED tests/unit/test_coupling.py::test_default_min_shared_drops_pairs_changed_together_fewer_than_3_times
+FAILED tests/unit/test_coupling.py::test_default_min_degree_drops_weakly_coupled_pairs
+FAILED tests/unit/test_coupling.py::test_results_sorted_by_degree_shared_then_file_names
+3 failed, 11 passed in 0.03s
+

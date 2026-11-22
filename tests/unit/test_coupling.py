@@ -86,3 +86,41 @@ def test_large_commits_do_not_count_toward_revisions() -> None:
     commits = [make_commit("a.py", "b.py"), make_commit("a.py", "b.py", "c.py")]
     [result] = _analyze_small(commits)
     assert (result.shared, result.revs_a, result.revs_b) == (1, 1, 1)
+
+
+def test_default_min_shared_drops_pairs_changed_together_fewer_than_3_times() -> None:
+    commits = [make_commit("a.py", "b.py")] * 3 + [make_commit("c.py", "d.py")] * 2
+    pairs = [(r.file_a, r.file_b) for r in analyze_coupling(commits)]
+    assert pairs == [("a.py", "b.py")]
+
+
+def test_default_min_degree_drops_weakly_coupled_pairs() -> None:
+    # shared 3, revs 23 and 3 -> degree 600 // 26 = 23, below the default 30
+    commits = [make_commit("a.py", "b.py")] * 3 + [make_commit("a.py")] * 20
+    assert analyze_coupling(commits) == []
+
+
+def test_thresholds_are_inclusive() -> None:
+    commits = [make_commit("a.py", "b.py")] * 3 + [make_commit("a.py")] * 20
+    [result] = analyze_coupling(commits, min_shared=3, min_degree=23)
+    assert (result.shared, result.degree) == (3, 23)
+
+
+def test_results_sorted_by_degree_shared_then_file_names() -> None:
+    commits = [
+        make_commit("x.py", "y.py"),  # degree 100, shared 1
+        make_commit("m.py", "o.py"),  # m: 2 revs -> degree 66, shared 1
+        make_commit("m.py", "n.py"),  # degree 66, shared 1
+        make_commit("e.py", "f.py"),
+        make_commit("e.py"),  # e-f: degree 66, shared 1
+        make_commit("c.py", "d.py"),
+        make_commit("c.py", "d.py"),  # degree 100, shared 2
+    ]
+    results = analyze_coupling(commits, min_shared=1, min_degree=0)
+    assert [(r.file_a, r.file_b, r.degree, r.shared) for r in results] == [
+        ("c.py", "d.py", 100, 2),
+        ("x.py", "y.py", 100, 1),
+        ("e.py", "f.py", 66, 1),
+        ("m.py", "n.py", 66, 1),
+        ("m.py", "o.py", 66, 1),
+    ]
