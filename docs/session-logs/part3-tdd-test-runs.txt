@@ -53,3 +53,10 @@ FAILED tests/unit/test_coupling.py::test_exclusions_apply_before_the_changeset_s
 ===== AC5 GREEN: pytest -q =====
 56 passed in 1.61s
 
+===== AC6 RED: pytest -q tests/unit/test_coupling.py =====
+E       AssertionError: assert False is True
+E       AssertionError: assert False is True
+FAILED tests/unit/test_coupling.py::test_files_in_different_top_level_directories_are_cross_module
+FAILED tests/unit/test_coupling.py::test_root_files_belong_to_the_dot_module
+2 failed, 17 passed in 0.02s
+

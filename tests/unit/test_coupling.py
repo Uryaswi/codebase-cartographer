@@ -141,3 +141,23 @@ def test_exclusions_apply_before_the_changeset_size_check() -> None:
         commits, min_shared=1, min_degree=0, max_changeset_size=2, exclude=["*.lock"]
     )
     assert [(r.file_a, r.file_b) for r in results] == [("a.py", "b.py")]
+
+
+def _cross_module(file_a: str, file_b: str) -> bool:
+    [result] = analyze_coupling(
+        [make_commit(file_a, file_b)], min_shared=1, min_degree=0
+    )
+    return result.cross_module
+
+
+def test_files_in_different_top_level_directories_are_cross_module() -> None:
+    assert _cross_module("api/routes.py", "db/schema.py") is True
+
+
+def test_files_in_the_same_top_level_directory_are_not_cross_module() -> None:
+    assert _cross_module("api/routes.py", "api/v2/handlers.py") is False
+
+
+def test_root_files_belong_to_the_dot_module() -> None:
+    assert _cross_module("README.md", "setup.py") is False
+    assert _cross_module("README.md", "api/routes.py") is True
