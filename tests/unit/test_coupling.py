@@ -45,22 +45,22 @@ def _result(commits: list[Commit], file_a: str, file_b: str) -> CouplingResult:
     return next(r for r in results if (r.file_a, r.file_b) == (file_a, file_b))
 
 
+# a.py and b.py change together twice; a.py also changes alone once.
+TWO_SHARED_ONE_SOLO = [
+    make_commit("a.py", "b.py"),
+    make_commit("a.py", "b.py"),
+    make_commit("a.py"),
+]
+
+
 def test_result_reports_shared_and_revisions_of_each_file() -> None:
-    commits = [
-        make_commit("a.py", "b.py"),
-        make_commit("a.py", "b.py"),
-        make_commit("a.py"),
-    ]
+    commits = TWO_SHARED_ONE_SOLO
     result = _result(commits, "a.py", "b.py")
     assert (result.shared, result.revs_a, result.revs_b) == (2, 3, 2)
 
 
 def test_degree_is_shared_over_average_revisions_as_integer_percent() -> None:
-    commits = [
-        make_commit("a.py", "b.py"),
-        make_commit("a.py", "b.py"),
-        make_commit("a.py"),
-    ]
+    commits = TWO_SHARED_ONE_SOLO
     assert _result(commits, "a.py", "b.py").degree == 80  # 200 * 2 // 5
 
 

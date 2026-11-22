@@ -15,15 +15,34 @@ def analyze_coupling(
     max_changeset_size: int = 30,
     exclude: Sequence[str] = (),
 ) -> list[CouplingResult]:
-    shared: Counter[tuple[str, str]] = Counter()
+    revs, shared = _count_revisions_and_pairs(commits)
+    return [
+        CouplingResult(
+            file_a=a,
+            file_b=b,
+            shared=count,
+            revs_a=revs[a],
+            revs_b=revs[b],
+            degree=_degree(count, revs[a], revs[b]),
+            cross_module=False,
+        )
+        for (a, b), count in shared.items()
+    ]
+
+
+def _count_revisions_and_pairs(
+    commits: list[Commit],
+) -> tuple[Counter[str], Counter[tuple[str, str]]]:
+    """Per-file revisions and per-pair shared commits (pairs sorted a < b)."""
     revs: Counter[str] = Counter()
+    shared: Counter[tuple[str, str]] = Counter()
     for commit in commits:
         paths = sorted({change.path for change in commit.changes})
         revs.update(paths)
         shared.update(combinations(paths, 2))
-    return [
-        CouplingResult(
-            a, b, count, revs[a], revs[b], (200 * count) // (revs[a] + revs[b]), False
-        )
-        for (a, b), count in shared.items()
-    ]
+    return revs, shared
+
+
+def _degree(shared: int, revs_a: int, revs_b: int) -> int:
+    """Shared commits as an integer percent of the average revisions, rounded down."""
+    return (200 * shared) // (revs_a + revs_b)
