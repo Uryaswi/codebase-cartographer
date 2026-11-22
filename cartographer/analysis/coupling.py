@@ -16,9 +16,14 @@ def analyze_coupling(
     exclude: Sequence[str] = (),
 ) -> list[CouplingResult]:
     shared: Counter[tuple[str, str]] = Counter()
+    revs: Counter[str] = Counter()
     for commit in commits:
         paths = sorted({change.path for change in commit.changes})
+        revs.update(paths)
         shared.update(combinations(paths, 2))
     return [
-        CouplingResult(a, b, count, 0, 0, 0, False) for (a, b), count in shared.items()
+        CouplingResult(
+            a, b, count, revs[a], revs[b], (200 * count) // (revs[a] + revs[b]), False
+        )
+        for (a, b), count in shared.items()
     ]
