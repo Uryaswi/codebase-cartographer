@@ -36,9 +36,14 @@ def _to_result(a: str, b: str, shared: int, revs: Counter[str]) -> CouplingResul
         revs_a=revs[a],
         revs_b=revs[b],
         degree=_degree(shared, revs[a], revs[b]),
-        cross_module=(a.split("/")[0] if "/" in a else ".")
-        != (b.split("/")[0] if "/" in b else "."),
+        cross_module=_module_of(a) != _module_of(b),
     )
+
+
+def _module_of(path: str) -> str:
+    """Top-level directory of a path; files at the repository root are "."."""
+    head, sep, _ = path.partition("/")
+    return head if sep else "."
 
 
 def _strongest_first(result: CouplingResult) -> tuple[int, int, str, str]:
