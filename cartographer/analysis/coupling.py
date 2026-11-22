@@ -18,20 +18,29 @@ def analyze_coupling(
     eligible = _eligible_commits(commits, max_changeset_size)
     revs, shared = _count_revisions_and_pairs(eligible)
     results = [
-        CouplingResult(
-            file_a=a,
-            file_b=b,
-            shared=count,
-            revs_a=revs[a],
-            revs_b=revs[b],
-            degree=_degree(count, revs[a], revs[b]),
-            cross_module=False,
-        )
+        _to_result(a, b, count, revs)
         for (a, b), count in shared.items()
+        if count >= min_shared
     ]
-    results = [r for r in results if r.shared >= min_shared and r.degree >= min_degree]
-    results.sort(key=lambda r: (-r.degree, -r.shared, r.file_a, r.file_b))
-    return results
+    strong = [r for r in results if r.degree >= min_degree]
+    return sorted(strong, key=_strongest_first)
+
+
+def _to_result(a: str, b: str, shared: int, revs: Counter[str]) -> CouplingResult:
+    return CouplingResult(
+        file_a=a,
+        file_b=b,
+        shared=shared,
+        revs_a=revs[a],
+        revs_b=revs[b],
+        degree=_degree(shared, revs[a], revs[b]),
+        cross_module=False,
+    )
+
+
+def _strongest_first(result: CouplingResult) -> tuple[int, int, str, str]:
+    """Sort key: degree desc, shared desc, then file_a and file_b asc."""
+    return (-result.degree, -result.shared, result.file_a, result.file_b)
 
 
 def _eligible_commits(commits: list[Commit], max_changeset_size: int) -> list[Commit]:
