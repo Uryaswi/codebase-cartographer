@@ -50,3 +50,6 @@ FAILED tests/unit/test_coupling.py::test_excluded_files_are_never_paired - As...
 FAILED tests/unit/test_coupling.py::test_exclusions_apply_before_the_changeset_size_check
 2 failed, 14 passed in 0.02s
 
+===== AC5 GREEN: pytest -q =====
+56 passed in 1.61s
+

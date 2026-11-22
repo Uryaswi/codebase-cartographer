@@ -2,6 +2,8 @@
 
 from collections import Counter
 from collections.abc import Sequence
+from dataclasses import replace
+from fnmatch import fnmatch
 from itertools import combinations
 
 from cartographer.models import Commit, CouplingResult
@@ -15,7 +17,7 @@ def analyze_coupling(
     max_changeset_size: int = 30,
     exclude: Sequence[str] = (),
 ) -> list[CouplingResult]:
-    eligible = _eligible_commits(commits, max_changeset_size)
+    eligible = _eligible_commits(commits, max_changeset_size, exclude)
     revs, shared = _count_revisions_and_pairs(eligible)
     results = [
         _to_result(a, b, count, revs)
@@ -43,9 +45,20 @@ def _strongest_first(result: CouplingResult) -> tuple[int, int, str, str]:
     return (-result.degree, -result.shared, result.file_a, result.file_b)
 
 
-def _eligible_commits(commits: list[Commit], max_changeset_size: int) -> list[Commit]:
+def _eligible_commits(
+    commits: list[Commit], max_changeset_size: int, exclude: Sequence[str]
+) -> list[Commit]:
     """Drop bulk commits (reformatting, mass renames) that imply no real coupling."""
-    return [c for c in commits if len(c.changes) <= max_changeset_size]
+    filtered = [
+        replace(
+            c,
+            changes=tuple(
+                ch for ch in c.changes if not any(fnmatch(ch.path, g) for g in exclude)
+            ),
+        )
+        for c in commits
+    ]
+    return [c for c in filtered if len(c.changes) <= max_changeset_size]
 
 
 def _count_revisions_and_pairs(
