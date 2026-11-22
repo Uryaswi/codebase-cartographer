@@ -17,7 +17,7 @@ def analyze_coupling(
 ) -> list[CouplingResult]:
     eligible = _eligible_commits(commits, max_changeset_size)
     revs, shared = _count_revisions_and_pairs(eligible)
-    return [
+    results = [
         CouplingResult(
             file_a=a,
             file_b=b,
@@ -29,6 +29,9 @@ def analyze_coupling(
         )
         for (a, b), count in shared.items()
     ]
+    results = [r for r in results if r.shared >= min_shared and r.degree >= min_degree]
+    results.sort(key=lambda r: (-r.degree, -r.shared, r.file_a, r.file_b))
+    return results
 
 
 def _eligible_commits(commits: list[Commit], max_changeset_size: int) -> list[Commit]:

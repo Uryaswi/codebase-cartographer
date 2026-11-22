@@ -40,3 +40,6 @@ FAILED tests/unit/test_coupling.py::test_default_min_degree_drops_weakly_coupled
 FAILED tests/unit/test_coupling.py::test_results_sorted_by_degree_shared_then_file_names
 3 failed, 11 passed in 0.03s
 
+===== AC4 GREEN: pytest -q =====
+54 passed in 1.62s
+
