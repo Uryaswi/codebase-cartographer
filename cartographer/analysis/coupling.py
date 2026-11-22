@@ -36,7 +36,8 @@ def _to_result(a: str, b: str, shared: int, revs: Counter[str]) -> CouplingResul
         revs_a=revs[a],
         revs_b=revs[b],
         degree=_degree(shared, revs[a], revs[b]),
-        cross_module=False,
+        cross_module=(a.split("/")[0] if "/" in a else ".")
+        != (b.split("/")[0] if "/" in b else "."),
     )
 
 
