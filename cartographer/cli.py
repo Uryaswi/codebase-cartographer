@@ -7,6 +7,7 @@ from collections.abc import Iterable, Sequence
 from pathlib import Path
 
 from cartographer import gitlog, report
+from cartographer.analysis.coupling import analyze_coupling
 from cartographer.analysis.hotspots import rank_hotspots
 from cartographer.models import Commit
 
@@ -25,6 +26,15 @@ def build_parser() -> argparse.ArgumentParser:
         "--exclude", nargs="+", action="extend", default=[], metavar="GLOB"
     )
     hotspots.add_argument("--json", action="store_true", help="Output JSON.")
+    coupling = sub.add_parser("coupling", help="Files that change together.")
+    _add_repo(coupling)
+    coupling.add_argument("--min-shared", type=_positive_int, default=3)
+    coupling.add_argument("--min-degree", type=_percent, default=30, metavar="PCT")
+    coupling.add_argument("--max-changeset", type=_positive_int, default=30)
+    coupling.add_argument(
+        "--exclude", nargs="+", action="extend", default=[], metavar="GLOB"
+    )
+    coupling.add_argument("--json", action="store_true", help="Output JSON.")
     return parser
 
 
@@ -39,12 +49,21 @@ def _positive_int(value: str) -> int:
     return number
 
 
+def _percent(value: str) -> int:
+    number = int(value)
+    if not 0 <= number <= 100:
+        raise argparse.ArgumentTypeError("must be between 0 and 100")
+    return number
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         commits = gitlog.load_commits(args.repo)
         if args.command == "hotspots":
             return _run_hotspots(args, commits)
+        if args.command == "coupling":
+            return _run_coupling(args, commits)
     except subprocess.CalledProcessError as exc:
         print(f"error: git failed: {exc.stderr.strip()}", file=sys.stderr)
         return 1
@@ -61,6 +80,21 @@ def _run_hotspots(args: argparse.Namespace, commits: list[Commit]) -> int:
         print(report.format_hotspots_json(results))
     else:
         print(report.format_hotspots_table(results))
+    return 0
+
+
+def _run_coupling(args: argparse.Namespace, commits: list[Commit]) -> int:
+    results = analyze_coupling(
+        commits,
+        min_shared=args.min_shared,
+        min_degree=args.min_degree,
+        max_changeset_size=args.max_changeset,
+        exclude=args.exclude,
+    )
+    if args.json:
+        print(report.format_coupling_json(results))
+    else:
+        print(report.format_coupling_table(results))
     return 0
 
 

@@ -3,7 +3,7 @@
 import json
 from dataclasses import asdict
 
-from cartographer.models import Commit, HotspotResult
+from cartographer.models import Commit, CouplingResult, HotspotResult
 
 _HOTSPOT_COLUMNS = ("PATH", "REVISIONS", "CHURN", "SIZE", "SCORE")
 
@@ -47,4 +47,32 @@ def _table_line(cells: tuple[str, ...], widths: list[int]) -> str:
 
 
 def format_hotspots_json(results: list[HotspotResult]) -> str:
+    return json.dumps([asdict(r) for r in results], indent=2)
+
+
+_COUPLING_COLUMNS = ("FILE A", "FILE B", "SHARED", "DEGREE")
+CROSS_MODULE_MARK = "⚠"
+
+
+def format_coupling_table(results: list[CouplingResult]) -> str:
+    """Aligned table; cross-module pairs are marked with ⚠ at the end."""
+    if not results:
+        return "No coupled files found."
+    rows = [(r.file_a, r.file_b, str(r.shared), f"{r.degree}%") for r in results]
+    widths = [max(len(row[i]) for row in [_COUPLING_COLUMNS, *rows]) for i in range(4)]
+    lines = [_coupling_line(_COUPLING_COLUMNS, widths, "")]
+    for row, result in zip(rows, results, strict=True):
+        mark = CROSS_MODULE_MARK if result.cross_module else ""
+        lines.append(_coupling_line(row, widths, mark))
+    return "\n".join(lines)
+
+
+def _coupling_line(cells: tuple[str, ...], widths: list[int], mark: str) -> str:
+    a, b, *numbers = cells
+    parts = [a.ljust(widths[0]), b.ljust(widths[1])]
+    parts += [cell.rjust(w) for cell, w in zip(numbers, widths[2:], strict=True)]
+    return "  ".join([*parts, mark]).rstrip()
+
+
+def format_coupling_json(results: list[CouplingResult]) -> str:
     return json.dumps([asdict(r) for r in results], indent=2)
