@@ -124,3 +124,20 @@ def test_results_sorted_by_degree_shared_then_file_names() -> None:
         ("m.py", "n.py", 66, 1),
         ("m.py", "o.py", 66, 1),
     ]
+
+
+def _analyze_excluding(commits: list[Commit], *globs: str) -> list[CouplingResult]:
+    return analyze_coupling(commits, min_shared=1, min_degree=0, exclude=globs)
+
+
+def test_excluded_files_are_never_paired() -> None:
+    commits = [make_commit("a.py", "uv.lock", "docs/guide.md")]
+    assert _analyze_excluding(commits, "*.lock", "docs/*") == []
+
+
+def test_exclusions_apply_before_the_changeset_size_check() -> None:
+    commits = [make_commit("a.py", "b.py", "uv.lock")]
+    results = analyze_coupling(
+        commits, min_shared=1, min_degree=0, max_changeset_size=2, exclude=["*.lock"]
+    )
+    assert [(r.file_a, r.file_b) for r in results] == [("a.py", "b.py")]
