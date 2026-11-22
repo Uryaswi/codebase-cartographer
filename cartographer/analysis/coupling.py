@@ -15,8 +15,8 @@ def analyze_coupling(
     max_changeset_size: int = 30,
     exclude: Sequence[str] = (),
 ) -> list[CouplingResult]:
-    commits = [c for c in commits if len(c.changes) <= max_changeset_size]
-    revs, shared = _count_revisions_and_pairs(commits)
+    eligible = _eligible_commits(commits, max_changeset_size)
+    revs, shared = _count_revisions_and_pairs(eligible)
     return [
         CouplingResult(
             file_a=a,
@@ -29,6 +29,11 @@ def analyze_coupling(
         )
         for (a, b), count in shared.items()
     ]
+
+
+def _eligible_commits(commits: list[Commit], max_changeset_size: int) -> list[Commit]:
+    """Drop bulk commits (reformatting, mass renames) that imply no real coupling."""
+    return [c for c in commits if len(c.changes) <= max_changeset_size]
 
 
 def _count_revisions_and_pairs(
