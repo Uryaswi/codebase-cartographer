@@ -1,0 +1,8 @@
+===== AC1 RED: pytest -q tests/unit/test_coupling.py =====
+    from cartographer.analysis.coupling import analyze_coupling
+E   ModuleNotFoundError: No module named 'cartographer.analysis.coupling'
+=========================== short test summary info ============================
+ERROR tests/unit/test_coupling.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.05s
+
