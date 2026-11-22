@@ -48,17 +48,18 @@ def _strongest_first(result: CouplingResult) -> tuple[int, int, str, str]:
 def _eligible_commits(
     commits: list[Commit], max_changeset_size: int, exclude: Sequence[str]
 ) -> list[Commit]:
-    """Drop bulk commits (reformatting, mass renames) that imply no real coupling."""
-    filtered = [
-        replace(
-            c,
-            changes=tuple(
-                ch for ch in c.changes if not any(fnmatch(ch.path, g) for g in exclude)
-            ),
-        )
-        for c in commits
-    ]
-    return [c for c in filtered if len(c.changes) <= max_changeset_size]
+    """Strip excluded files, then drop bulk commits (reformatting, mass renames)."""
+    kept = (_without_excluded(commit, exclude) for commit in commits)
+    return [commit for commit in kept if len(commit.changes) <= max_changeset_size]
+
+
+def _without_excluded(commit: Commit, exclude: Sequence[str]) -> Commit:
+    changes = tuple(c for c in commit.changes if not _is_excluded(c.path, exclude))
+    return replace(commit, changes=changes)
+
+
+def _is_excluded(path: str, patterns: Sequence[str]) -> bool:
+    return any(fnmatch(path, pattern) for pattern in patterns)
 
 
 def _count_revisions_and_pairs(
