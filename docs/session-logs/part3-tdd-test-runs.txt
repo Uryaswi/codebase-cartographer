@@ -21,3 +21,10 @@ FAILED tests/unit/test_coupling.py::test_degree_rounds_down - AssertionError:...
 ===== AC2 GREEN: pytest -q =====
 47 passed in 1.72s
 
+===== AC3 RED: pytest -q tests/unit/test_coupling.py =====
+E       AssertionError: assert [CouplingResu...module=False)] == []
+E       ValueError: too many values to unpack (expected 1)
+FAILED tests/unit/test_coupling.py::test_commits_above_max_changeset_size_produce_no_pairs
+FAILED tests/unit/test_coupling.py::test_large_commits_do_not_count_toward_revisions
+2 failed, 8 passed in 0.02s
+

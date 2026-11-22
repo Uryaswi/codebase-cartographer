@@ -67,3 +67,22 @@ def test_degree_is_shared_over_average_revisions_as_integer_percent() -> None:
 def test_degree_rounds_down() -> None:
     commits = [make_commit("a.py", "b.py"), make_commit("a.py")]
     assert _result(commits, "a.py", "b.py").degree == 66  # 200 * 1 // 3 = 66.67
+
+
+def _analyze_small(commits: list[Commit]) -> list[CouplingResult]:
+    return analyze_coupling(commits, min_shared=1, min_degree=0, max_changeset_size=2)
+
+
+def test_commits_above_max_changeset_size_produce_no_pairs() -> None:
+    assert _analyze_small([make_commit("a.py", "b.py", "c.py")]) == []
+
+
+def test_commit_at_max_changeset_size_is_counted() -> None:
+    results = _analyze_small([make_commit("a.py", "b.py")])
+    assert [(r.file_a, r.file_b) for r in results] == [("a.py", "b.py")]
+
+
+def test_large_commits_do_not_count_toward_revisions() -> None:
+    commits = [make_commit("a.py", "b.py"), make_commit("a.py", "b.py", "c.py")]
+    [result] = _analyze_small(commits)
+    assert (result.shared, result.revs_a, result.revs_b) == (1, 1, 1)
