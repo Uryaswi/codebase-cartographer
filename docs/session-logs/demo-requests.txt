@@ -1,0 +1,49 @@
+$ carto summary --repo requests
+Commits:      4884
+Authors:      782
+Files:        466
+First commit: 2011-02-13
+Last commit:  2026-10-26
+
+$ carto hotspots --repo requests --top 10
+PATH                      REVISIONS  CHURN  SIZE   SCORE
+tests/test_requests.py          254   7730  3094  785876
+docs/user/advanced.rst          225   3117  1137  255825
+HISTORY.md                       51   2208  2102  107202
+docs/user/quickstart.rst        173   1997   573   99129
+tests/test_utils.py              70   2501  1013   70910
+ext/requests-logo.ai              4  14432  8722   34888
+AUTHORS.rst                     169    357   195   32955
+docs/index.rst                  187   1012   144   26928
+src/requests/utils.py            19    344  1155   21945
+src/requests/models.py           18    466  1184   21312
+
+$ carto hotspots --repo requests --top 10 --exclude "docs/*" "*.md" "*.rst" "ext/*"
+PATH                             REVISIONS  CHURN  SIZE   SCORE
+tests/test_requests.py                 254   7730  3094  785876
+tests/test_utils.py                     70   2501  1013   70910
+src/requests/utils.py                   19    344  1155   21945
+src/requests/models.py                  18    466  1184   21312
+src/requests/adapters.py                18    501   748   13464
+tests/test_lowlevel.py                  25    730   428   10700
+src/requests/sessions.py                11    265   920   10120
+.github/workflows/run-tests.yml         52    287    83    4316
+Makefile                               128    695    27    3456
+tests/test_testserver.py                16    345   165    2640
+
+$ carto coupling --repo requests --exclude "*.md" "*.rst" "docs/*" "debian/*" "requests/packages/*" --min-shared 5
+FILE A                                 FILE B                           SHARED  DEGREE
+src/requests/__init__.py               src/requests/help.py                  5     71%
+Pipfile                                Pipfile.lock                         14     65%
+src/requests/__init__.py               src/requests/compat.py                5     62%
+pyproject.toml                         src/requests/__init__.py              7     56%  ⚠
+.github/workflows/lint.yml             .github/workflows/run-tests.yml      21     54%
+pyproject.toml                         src/requests/help.py                  5     47%  ⚠
+src/requests/__init__.py               src/requests/models.py                6     44%
+src/requests/help.py                   src/requests/models.py                5     43%
+src/requests/compat.py                 src/requests/models.py                5     40%
+src/requests/compat.py                 src/requests/utils.py                 5     38%
+src/requests/models.py                 src/requests/sessions.py              5     34%
+.github/workflows/codeql-analysis.yml  .github/workflows/lint.yml           10     33%
+.github/workflows/lint.yml             .github/workflows/publish.yml         7     31%
+... (13 pairs total)

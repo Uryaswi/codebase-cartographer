@@ -25,7 +25,8 @@ Feature plans live in `docs/plans/`.
 - Single test: `pytest -q tests/unit/test_hotspots.py::<test_name>`, or `pytest -k <keyword>`
 - Lint: `ruff check .`   Format: `ruff format .` (CI runs `ruff format --check .`)
 - CLI: `carto summary [--repo PATH]`,
-  `carto hotspots [--repo PATH] [--top N] [--exclude GLOB ...] [--json]`
+  `carto hotspots [--repo PATH] [--top N] [--exclude GLOB ...] [--json]`,
+  `carto coupling [--repo PATH] [--min-shared N] [--min-degree PCT] [--max-changeset N] [--exclude GLOB ...] [--json]`
 - CI (`.github/workflows/ci.yml`): lint, tests on Python 3.12/3.13 × Ubuntu/macOS,
   CLI smoke test on this repo, wheel build.
 
