@@ -26,3 +26,14 @@ class HotspotResult:
     churn: int
     size: int
     score: int
+
+
+@dataclass(frozen=True)
+class CouplingResult:
+    file_a: str
+    file_b: str
+    shared: int
+    revs_a: int
+    revs_b: int
+    degree: int
+    cross_module: bool
