@@ -15,6 +15,7 @@ def analyze_coupling(
     max_changeset_size: int = 30,
     exclude: Sequence[str] = (),
 ) -> list[CouplingResult]:
+    commits = [c for c in commits if len(c.changes) <= max_changeset_size]
     revs, shared = _count_revisions_and_pairs(commits)
     return [
         CouplingResult(
