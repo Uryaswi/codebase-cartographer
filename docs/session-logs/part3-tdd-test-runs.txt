@@ -9,3 +9,12 @@ ERROR tests/unit/test_coupling.py
 ===== AC1 GREEN: pytest -q =====
 44 passed in 1.70s
 
+===== AC2 RED: pytest -q tests/unit/test_coupling.py =====
+E       assert (2, 0, 0) == (2, 3, 2)
+E       AssertionError: assert 0 == 80
+E       AssertionError: assert 0 == 66
+FAILED tests/unit/test_coupling.py::test_result_reports_shared_and_revisions_of_each_file
+FAILED tests/unit/test_coupling.py::test_degree_is_shared_over_average_revisions_as_integer_percent
+FAILED tests/unit/test_coupling.py::test_degree_rounds_down - AssertionError:...
+3 failed, 4 passed in 0.02s
+

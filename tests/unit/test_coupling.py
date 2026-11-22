@@ -1,7 +1,7 @@
 from datetime import date
 
 from cartographer.analysis.coupling import analyze_coupling
-from cartographer.models import Commit, FileChange
+from cartographer.models import Commit, CouplingResult, FileChange
 
 
 def make_commit(*paths: str) -> Commit:
@@ -38,3 +38,32 @@ def test_single_file_commit_produces_no_pairs() -> None:
 
 def test_file_is_never_paired_with_itself() -> None:
     assert _pairs([make_commit("a.py", "a.py")]) == {}
+
+
+def _result(commits: list[Commit], file_a: str, file_b: str) -> CouplingResult:
+    results = analyze_coupling(commits, min_shared=1, min_degree=0)
+    return next(r for r in results if (r.file_a, r.file_b) == (file_a, file_b))
+
+
+def test_result_reports_shared_and_revisions_of_each_file() -> None:
+    commits = [
+        make_commit("a.py", "b.py"),
+        make_commit("a.py", "b.py"),
+        make_commit("a.py"),
+    ]
+    result = _result(commits, "a.py", "b.py")
+    assert (result.shared, result.revs_a, result.revs_b) == (2, 3, 2)
+
+
+def test_degree_is_shared_over_average_revisions_as_integer_percent() -> None:
+    commits = [
+        make_commit("a.py", "b.py"),
+        make_commit("a.py", "b.py"),
+        make_commit("a.py"),
+    ]
+    assert _result(commits, "a.py", "b.py").degree == 80  # 200 * 2 // 5
+
+
+def test_degree_rounds_down() -> None:
+    commits = [make_commit("a.py", "b.py"), make_commit("a.py")]
+    assert _result(commits, "a.py", "b.py").degree == 66  # 200 * 1 // 3 = 66.67
