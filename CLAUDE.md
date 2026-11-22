@@ -2,81 +2,79 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Project
+# Codebase Cartographer
 
-Codebase Cartographer (`carto`) is a stdlib-only Python 3.12+ CLI that mines local
-git history to surface hidden risk: hotspots (large, frequently changed files) and
-change coupling (files that change together). Requirements live in `docs/PRD.md`
-(features F1–F4); design notes in `docs/architecture.md`; feature plans go in
-`docs/plans/`.
+CLI tool that mines git history to find hidden risk in a codebase: hotspots
+(large, frequently changed files) and change coupling (files that always change
+together, especially across modules).
 
-Implemented: F1 `carto summary`, F2 `carto hotspots`. Not yet implemented: F3
-`carto coupling` (`analysis/coupling.py` and `CouplingResult` are specified in the
-PRD/architecture docs but don't exist yet). F4 is out of scope.
+Product requirements and acceptance criteria: @docs/PRD.md
+Architecture, data model, and git log format: @docs/architecture.md
+Feature plans live in `docs/plans/`.
+
+## Tech stack
+- Python 3.12+, standard library only at runtime (argparse, subprocess,
+  dataclasses, fnmatch, json)
+- Dev: pytest, ruff
+- Install: `source .venv/bin/activate && pip install -e ".[dev]"`
+- Run: `python -m cartographer <command>` or `carto <command>`
 
 ## Commands
+- Tests: `pytest -q`
+- Single test file: `pytest -q tests/unit/test_coupling.py`
+- Single test: `pytest -q tests/unit/test_hotspots.py::<test_name>`, or `pytest -k <keyword>`
+- Lint: `ruff check .`   Format: `ruff format .` (CI runs `ruff format --check .`)
+- CLI: `carto summary [--repo PATH]`,
+  `carto hotspots [--repo PATH] [--top N] [--exclude GLOB ...] [--json]`
+- CI (`.github/workflows/ci.yml`): lint, tests on Python 3.12/3.13 × Ubuntu/macOS,
+  CLI smoke test on this repo, wheel build.
 
-```bash
-source .venv/bin/activate
-pip install -e ".[dev]"                      # install with pytest + ruff
+## Architecture decisions
+- Analysis code in `cartographer/analysis/` is PURE: `list[Commit]` in,
+  results out. No subprocess, no file I/O, no clock inside analysis.
+- `cartographer/gitlog.py` is the ONLY module allowed to call git/subprocess.
+  Renames are recorded under the NEW path, binary numstat `-` counts as 0, and
+  git log paths are relative to `gitlog.repo_root()`, not to `--repo`.
+- `cli.py` is thin: parse args -> load commits -> call analysis -> format.
+  When analysis needs filesystem data (hotspot file sizes), the CLI reads it and
+  passes a `dict[str, int]` in. Git failures become `error: ...` on stderr, exit 1.
+- Models are frozen dataclasses in `cartographer/models.py`.
+- Output formatting (tables, JSON via `dataclasses.asdict`) lives in `report.py`.
+- Integer math for scores and percentages (see PRD formulas).
+- Results are sorted deterministically, with path-based tie-breakers.
 
-pytest -q                                    # all tests
-pytest tests/unit/test_hotspots.py           # one file
-pytest tests/unit/test_hotspots.py::test_name  # one test
-pytest -k rename                             # by keyword
+## Coding conventions
+- Type hints on every function signature.
+- Functions under ~30 lines; extract helpers instead of nesting.
+- Keyword-only arguments for options (`def f(commits, *, min_shared=3)`).
+- No print() outside `cli.py` / `report.py`.
+- Conventional Commits: `feat:`, `test:`, `refactor:`, `docs:`, `chore:`, `fix:`.
 
-ruff check .                                 # lint (E, F, I, UP, B; line length 88)
-ruff format .                                # format (CI runs `ruff format --check .`)
+## Testing strategy
+- Unit tests for pure functions in `tests/unit/`, built from hand-made
+  `Commit` objects (use a small helper like `make_commit("a.py", "b.py")`).
+- CLI tests in `tests/cli/` create a real temp git repo in `tmp_path` using
+  `git()` and `commit_files()` from `tests/cli/gitrepo.py`, then call
+  `cartographer.cli.main([...])` and read `capsys`.
+- Parser tests use text fixtures in `tests/fixtures/`.
+- Change coupling (PRD F3) is built with STRICT TDD, one acceptance
+  criterion at a time:
+  1. RED: write failing tests only, run them, show the failure, commit
+     `test(coupling): RED - <criterion>`
+  2. GREEN: minimum code to pass, commit `feat(coupling): GREEN - <criterion>`
+  3. REFACTOR: improve without behavior change, tests stay green, commit
+     `refactor(coupling): <what changed>`
 
-carto summary [--repo PATH]
-carto hotspots [--repo PATH] [--top N] [--exclude GLOB ...] [--json]
-python -m cartographer summary --repo .      # equivalent module entry point
-```
+## Do
+- Run `pytest -q` after every change and report the result.
+- Read the relevant acceptance criterion in docs/PRD.md before writing tests.
+- Ask before adding any new dependency.
+- Keep commits small: one logical change each.
 
-CI (`.github/workflows/ci.yml`) runs lint, tests on Python 3.12/3.13 × Ubuntu/macOS,
-a CLI smoke test against this repo, and a wheel build.
-
-## Architecture
-
-Data flow is a strict pipeline:
-
-```
-gitlog.load_commits (subprocess) -> parse_log -> list[Commit]
-  -> analysis.* (pure)  -> report.* (table / JSON) -> stdout
-```
-
-- **`gitlog.py` is the only module allowed to call subprocess.** It runs
-  `git log --no-merges --numstat --date=short --pretty=format:--%h--%ad--%aN` and
-  parses it. Header lines start with `--`; numstat `-` (binary) counts as 0; renames
-  (`old => new`, `dir/{old => new}/file`) are recorded under the NEW path. It also
-  provides `repo_root()` — git log paths are relative to the repo top-level, not to
-  `--repo`.
-- **`analysis/` is pure**: `list[Commit]` (plus plain data) in, frozen result
-  dataclasses out. No subprocess, file reads, or clock. When analysis needs
-  filesystem data (e.g. hotspot file sizes), `cli.py` reads it and passes a
-  `dict[str, int]` in. Files absent from that dict (deleted/renamed away) are skipped.
-- **`cli.py` is thin**: argparse subcommands -> load commits -> call analysis ->
-  call `report`. Git failures (`CalledProcessError`) become `error: ...` on stderr
-  with exit code 1.
-- **`models.py`** holds frozen dataclasses (`FileChange`, `Commit`, `HotspotResult`).
-- **`report.py`** formats output: aligned tables (path left, numbers right) and JSON
-  via `dataclasses.asdict`.
-
-## Conventions
-
-- No runtime dependencies — standard library only. No GitPython.
-- Integer math for all scores/percentages (e.g. coupling degree is
-  `(200 * shared) // (revs_a + revs_b)`), so tests can assert exact values.
-- Result ordering must be deterministic: score/degree descending with path-based
-  tie-breakers, as specified per feature in the PRD.
-- Optional analysis parameters are keyword-only; type hints throughout.
-
-## Tests
-
-- `tests/unit/` — pure function tests, no git or filesystem. Parser tests use
-  `tests/fixtures/sample_log.txt` (includes binary and rename cases).
-- `tests/cli/` — end-to-end tests that build a real git repo in `tmp_path` using
-  helpers in `tests/cli/gitrepo.py` (`git()`, `commit_files()` with fixed author and
-  date), then call `cartographer.cli.main([...])` and inspect `capsys` output.
-- Feature work follows the PR template: a plan in `docs/plans/`, and for F3 strict
-  TDD with a failing-test (RED) commit before each implementation (GREEN) commit.
+## Don't
+- Don't write implementation code when asked for tests only (RED step).
+- Don't modify or delete existing tests to make them pass unless I say so.
+- Don't add GitPython or other runtime dependencies.
+- Don't call subprocess or open files inside `cartographer/analysis/`.
+- Don't push to a remote, and don't read .env files.
+- Don't commit unless I ask you to commit.
