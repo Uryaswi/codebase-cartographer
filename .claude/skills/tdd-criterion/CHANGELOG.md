@@ -24,3 +24,13 @@ Every change answers a problem seen in the v1 run.
 
 Tested on real task 2: **F4 AC2** (top-author tie-break). Run log:
 `docs/session-logs/hw5-F4-AC2.txt`.
+
+### v2 result on real task 2
+- It read issue #23 through `mcp__github__issue_read` and resolved it to F4 AC2.
+- RED was valid (2 assertion failures, 69 passed), followed by GREEN and REFACTOR, with
+  ruff clean at each step. Commits `29f25ac`, `213b9ac`, `0acc046`, all `Refs #23`.
+- **Remaining friction → v3 candidate:** 5 Bash calls were denied in headless
+  mode because the logging instruction led Claude into compound shell commands
+  (`source`, `{ …; } > log`, `| tee`). v3 should say: run each check as a plain
+  command (`pytest -q`, `ruff check .`) and write the log with the Write/Edit
+  tools, not with shell redirection.
