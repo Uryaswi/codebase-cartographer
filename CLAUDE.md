@@ -26,7 +26,8 @@ Feature plans live in `docs/plans/`.
 - Lint: `ruff check .`   Format: `ruff format .` (CI runs `ruff format --check .`)
 - CLI: `carto summary [--repo PATH]`,
   `carto hotspots [--repo PATH] [--top N] [--exclude GLOB ...] [--json]`,
-  `carto coupling [--repo PATH] [--min-shared N] [--min-degree PCT] [--max-changeset N] [--exclude GLOB ...] [--json]`
+  `carto coupling [--repo PATH] [--min-shared N] [--min-degree PCT] [--max-changeset N] [--exclude GLOB ...] [--json]`,
+  `carto knowledge [--repo PATH] [--min-share PCT] [--min-revs N] [--exclude GLOB ...] [--json]` (F4)
 - CI (`.github/workflows/ci.yml`): lint, tests on Python 3.12/3.13 × Ubuntu/macOS,
   CLI smoke test on this repo, wheel build.
 
@@ -58,7 +59,7 @@ Feature plans live in `docs/plans/`.
   `git()` and `commit_files()` from `tests/cli/gitrepo.py`, then call
   `cartographer.cli.main([...])` and read `capsys`.
 - Parser tests use text fixtures in `tests/fixtures/`.
-- Change coupling (PRD F3) is built with STRICT TDD, one acceptance
+- Change coupling (PRD F3) and knowledge risk (PRD F4) are built with STRICT TDD, one acceptance
   criterion at a time:
   1. RED: write failing tests only, run them, show the failure, commit
      `test(coupling): RED - <criterion>`

@@ -5,12 +5,13 @@
 cartographer/
   __init__.py
   __main__.py       # enables `python -m cartographer`
-  models.py         # dataclasses: FileChange, Commit, HotspotResult, CouplingResult
+  models.py         # dataclasses: FileChange, Commit, HotspotResult, CouplingResult, KnowledgeResult
   gitlog.py         # ONLY module that runs subprocess; runs + parses git log
   analysis/
     __init__.py
     hotspots.py     # pure functions
     coupling.py     # pure functions
+    knowledge.py    # pure functions (F4 bus factor)
   report.py         # formats results as table text or JSON
   cli.py            # argparse; thin: parse args -> gitlog -> analysis -> report
 tests/
@@ -70,6 +71,15 @@ class CouplingResult:
     revs_b: int
     degree: int
     cross_module: bool
+
+@dataclass(frozen=True)
+class KnowledgeResult:
+    path: str
+    revs: int
+    authors: int
+    top_author: str
+    top_commits: int
+    share: int
 ```
 
 ## Key decisions

@@ -77,9 +77,30 @@ Acceptance criteria:
 - **AC7 (CLI, not TDD-critical).** `carto coupling` prints results as a table
   (cross-module pairs marked with `⚠`) or JSON with `--json`.
 
-## F4 — Knowledge risk / bus factor (future, out of scope for HW4)
-Per file: share of commits by top author; flag files where one author
-made ≥ 80% of commits.
+## F4 — Knowledge risk / bus factor (HW5: built with the `/tdd-criterion` skill)
+A file that only one person ever changes is a knowledge silo: if that person
+leaves, nobody understands it. Built with strict TDD, like F3.
+
+Definitions (computed AFTER exclusions):
+- `revs(f)` = number of commits touching f (a commit counts once per file).
+- `authors(f)` = number of distinct authors of commits touching f.
+- `top_author(f)` = the author with the most commits touching f.
+- `top_commits(f)` = number of commits by `top_author(f)` touching f.
+- `share(f)` = `(100 * top_commits) // revs` (integer percent, rounded down).
+
+Acceptance criteria:
+- **AC1 — Author statistics.** Each result reports `path`, `revs`,
+  `authors`, `top_author`, `top_commits`, and `share` using the definitions
+  above. A file listed twice in one commit still counts once.
+- **AC2 — Top-author tie-break.** When several authors share the highest
+  commit count for a file, `top_author` is the alphabetically smallest name.
+- **AC3 — Thresholds and ordering.** Only files with `revs >= min_revs`
+  (default 3) AND `share >= min_share` (default 80) are returned, sorted by
+  share desc, then revs desc, then path asc.
+- **AC4 — Exclusions.** Files matching any `exclude` glob are ignored.
+- **AC5 (CLI, not TDD-critical).** `carto knowledge [--repo PATH]
+  [--min-share PCT] [--min-revs N] [--exclude GLOB ...] [--json]` prints a
+  table (PATH, REVS, AUTHORS, TOP AUTHOR, SHARE) or a JSON array.
 
 ## Non-goals
 - No GUI or web UI.
