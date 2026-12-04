@@ -40,3 +40,14 @@ $ pytest -q && ruff check . && ruff format --check .
 71 passed in 5.89s
 All checks passed!
 28 files already formatted
+
+=== /tdd-criterion v2 — F4 AC2 Top-author tie-break — REFACTOR ===
+Extracted _top_author(counts) -> tuple[str, int] with a docstring stating the
+tie-break rule; replaces the opaque kv[1]/kv[0] lambda in _to_result.
+No behavior change; tests untouched. CLAUDE.md check: pure, type hints,
+keyword-only options, integer math, functions < 30 lines.
+
+$ pytest -q && ruff check . && ruff format --check .
+71 passed in 4.01s
+All checks passed!
+28 files already formatted

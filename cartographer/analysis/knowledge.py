@@ -23,9 +23,15 @@ def _commits_per_author(commits: list[Commit]) -> dict[str, Counter[str]]:
     return by_file
 
 
+def _top_author(counts: Counter[str]) -> tuple[str, int]:
+    """Author with the most commits; ties go to the alphabetically smallest name."""
+    author = min(counts, key=lambda name: (-counts[name], name))
+    return author, counts[author]
+
+
 def _to_result(path: str, counts: Counter[str]) -> KnowledgeResult:
     revs = counts.total()
-    top_author, top_commits = min(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    top_author, top_commits = _top_author(counts)
     return KnowledgeResult(
         path=path,
         revs=revs,
