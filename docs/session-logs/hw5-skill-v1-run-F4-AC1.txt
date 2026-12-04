@@ -1,0 +1,40 @@
+=== /tdd-criterion v1 — F4 AC1 — RED: pytest -q ===
+    from cartographer.analysis.knowledge import analyze_knowledge
+E   ModuleNotFoundError: No module named 'cartographer.analysis.knowledge'
+=========================== short test summary info ============================
+ERROR tests/unit/test_knowledge.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.08s
+
+=== GREEN: pytest -q ===
+....................................................................     [100%]
+68 passed in 4.66s
+
+=== REFACTOR: pytest -q ===
+68 passed in 4.13s
+
+=== Commits produced by v1 ===
+73915b2 test(knowledge): RED - AC1 author statistics per file
+fe0d230 feat(knowledge): GREEN - AC1 author statistics per file
+82e4a07 refactor(knowledge): extract _commits_per_author and _to_result helpers
+
+=== Friction observed while following v1 literally ===
+1. Weak RED. The new module did not exist, so RED was a collection-time
+   ImportError. pytest printed "Interrupted: 1 error during collection": the
+   63 existing tests never ran, and nothing proved the new tests fail for the
+   right (behavioral) reason. v1 does not define what a valid RED is.
+2. No lint step. CI runs `ruff check .` and `ruff format --check .`, but v1 only
+   says `pytest -q`. I ran ruff on my own initiative, AFTER the GREEN commit.
+3. Wrong helper hint. v1 says "use a make_commit(...) helper", but the F3
+   helper has no author parameter and F4 is about authors. I had to redesign it.
+4. Tests vs. later criteria. AC3 (later) adds default thresholds min_revs=3 /
+   min_share=80. If AC1 tests called analyze_knowledge(commits) with defaults,
+   AC3 would break them and force editing old tests (forbidden). I passed
+   min_revs=1, min_share=0 explicitly by intuition; v1 gives no warning.
+5. "<area>" was guessed. v1 never maps feature -> module (F4 -> knowledge).
+6. Commit identity. The user asked that commits be under their name only (no
+   Co-Authored-By trailer). v1 is silent on commit message format/trailers.
+7. No evidence capture. Assignment needs session logs; v1 doesn't save output,
+   so I improvised this file.
+8. No link to GitHub issues: work items live as issues (#5-#14 for F3), but v1
+   only accepts "F4 AC1" and cannot read or reference an issue.
