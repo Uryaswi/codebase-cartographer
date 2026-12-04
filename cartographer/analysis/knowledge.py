@@ -25,7 +25,7 @@ def _commits_per_author(commits: list[Commit]) -> dict[str, Counter[str]]:
 
 def _to_result(path: str, counts: Counter[str]) -> KnowledgeResult:
     revs = counts.total()
-    top_author, top_commits = counts.most_common(1)[0]
+    top_author, top_commits = min(counts.items(), key=lambda kv: (-kv[1], kv[0]))
     return KnowledgeResult(
         path=path,
         revs=revs,

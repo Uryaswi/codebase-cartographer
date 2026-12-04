@@ -30,3 +30,13 @@ $ ruff check . && ruff format --check .
 All checks passed!
 28 files already formatted
 
+
+=== /tdd-criterion v2 — F4 AC2 Top-author tie-break — GREEN ===
+cartographer/analysis/knowledge.py, _to_result:
+-    top_author, top_commits = counts.most_common(1)[0]
++    top_author, top_commits = min(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+
+$ pytest -q && ruff check . && ruff format --check .
+71 passed in 5.89s
+All checks passed!
+28 files already formatted
