@@ -37,3 +37,13 @@ class CouplingResult:
     revs_b: int
     degree: int
     cross_module: bool
+
+
+@dataclass(frozen=True)
+class KnowledgeResult:
+    path: str
+    revs: int
+    authors: int
+    top_author: str
+    top_commits: int
+    share: int
