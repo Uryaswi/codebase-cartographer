@@ -1,0 +1,33 @@
+$ claude mcp list | grep github
+github: https://api.githubcopilot.com/mcp/ (HTTP) - ✔ Connected
+
+$ claude mcp get github
+github:
+  Scope: Local config (private to you in this project)
+  Status: ✔ Connected
+  Type: http
+  URL: https://api.githubcopilot.com/mcp/
+  Headers:
+    Authorization: Bearer gho_***REDACTED***
+
+To remove this server, run: claude mcp remove github -s local
+
+$ cat .mcp.json
+{
+  "mcpServers": {
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}"
+      }
+    }
+  }
+}
+
+$ gh issue list --label area:knowledge
+26	OPEN	F4 AC5: `carto knowledge` command	enhancement, cli, area:knowledge	2026-12-04T19:08:11Z
+25	OPEN	F4 AC4: Exclusions	enhancement, tdd, area:knowledge	2026-12-04T19:08:09Z
+24	OPEN	F4 AC3: Thresholds and ordering	enhancement, tdd, area:knowledge	2026-12-04T19:08:08Z
+23	OPEN	F4 AC2: Top-author tie-break	enhancement, tdd, area:knowledge	2026-12-04T19:08:06Z
+22	OPEN	F4 AC1: Author statistics	enhancement, tdd, area:knowledge	2026-12-04T19:08:04Z

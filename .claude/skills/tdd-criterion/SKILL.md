@@ -1,7 +1,7 @@
 ---
 name: tdd-criterion
-description: Implement one PRD acceptance criterion (e.g. "F4 AC2" or GitHub issue "#16") with strict RED -> GREEN -> REFACTOR TDD, one commit per step, lint-clean, with a saved session log. Use when the user asks to build, test-drive, or implement an acceptance criterion from docs/PRD.md or a GitHub issue for one.
-argument-hint: "<feature> <AC> | #<issue>   e.g. F4 AC2, or #16"
+description: Implement one PRD acceptance criterion (e.g. "F4 AC2" or GitHub issue "#24") with strict RED -> GREEN -> REFACTOR TDD, one commit per step, lint-clean, with a saved session log. Use when the user asks to build, test-drive, or implement an acceptance criterion from docs/PRD.md or a GitHub issue for one.
+argument-hint: "<feature> <AC> | #<issue>   e.g. F4 AC2, or #24"
 ---
 
 # /tdd-criterion (v2)
