@@ -56,3 +56,36 @@ def test_file_listed_twice_in_one_commit_counts_once() -> None:
     commits = [make_commit("Ada", "a.py", "a.py"), make_commit("Bob", "a.py")]
     result = _by_path(commits)["a.py"]
     assert (result.revs, result.top_commits, result.share) == (2, 1, 50)
+
+
+# --- AC2: top-author tie-break -------------------------------------------
+
+
+def test_tied_top_authors_pick_alphabetically_smallest_name() -> None:
+    commits = [
+        make_commit("Zed", "t.py"),
+        make_commit("Zed", "t.py"),
+        make_commit("Ada", "t.py"),
+        make_commit("Ada", "t.py"),
+    ]
+    result = _by_path(commits)["t.py"]
+    assert (result.top_author, result.top_commits, result.share) == ("Ada", 2, 50)
+
+
+def test_three_way_tie_picks_alphabetically_smallest_name() -> None:
+    commits = [
+        make_commit("Mia", "t.py"),
+        make_commit("Zed", "t.py"),
+        make_commit("Bob", "t.py"),
+    ]
+    assert _by_path(commits)["t.py"].top_author == "Bob"
+
+
+def test_tie_below_the_top_count_does_not_change_top_author() -> None:
+    commits = [
+        make_commit("Zed", "t.py"),
+        make_commit("Zed", "t.py"),
+        make_commit("Bob", "t.py"),
+        make_commit("Ada", "t.py"),
+    ]
+    assert _by_path(commits)["t.py"].top_author == "Zed"

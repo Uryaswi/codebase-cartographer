@@ -1,0 +1,32 @@
+=== /tdd-criterion v2 — F4 AC2 Top-author tie-break — RESOLVE ===
+Issue #23 (read via GitHub MCP mcp__github__issue_read): "F4 AC2: Top-author tie-break"
+> AC2 — Top-author tie-break. When several authors share the highest commit
+> count for a file, `top_author` is the alphabetically smallest name.
+Later ACs of F4: AC3 thresholds/ordering (defaults min_revs=3, min_share=80),
+AC4 exclusions -> tests pass min_revs=1, min_share=0 explicitly (_by_path helper).
+Current impl: Counter.most_common(1) breaks ties by insertion order, not by name,
+so AC2 is not covered when a non-alphabetical author commits first.
+
+$ pytest -q   (baseline)
+68 passed in 3.70s
+
+=== /tdd-criterion v2 — F4 AC2 Top-author tie-break — RED ===
+Added to tests/unit/test_knowledge.py (reusing make_commit + _by_path with
+min_revs=1, min_share=0):
+  - test_tied_top_authors_pick_alphabetically_smallest_name  (Zed x2, Ada x2 -> Ada)
+  - test_three_way_tie_picks_alphabetically_smallest_name    (Mia, Zed, Bob -> Bob)
+  - test_tie_below_the_top_count_does_not_change_top_author  (Zed x2, Bob, Ada -> Zed)
+    ^ guard: passes already by design; stops a GREEN that sorts by name only.
+
+$ pytest -q
+FAILED tests/unit/test_knowledge.py::test_tied_top_authors_pick_alphabetically_smallest_name
+  AssertionError: assert ('Zed', 2, 50) == ('Ada', 2, 50)
+FAILED tests/unit/test_knowledge.py::test_three_way_tie_picks_alphabetically_smallest_name
+  AssertionError: assert 'Mia' == 'Bob'
+2 failed, 69 passed in 3.93s
+-> valid RED: assertion failures, rest of suite runs.
+
+$ ruff check . && ruff format --check .
+All checks passed!
+28 files already formatted
+
