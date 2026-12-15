@@ -38,6 +38,13 @@ CI (`.github/workflows/security.yml`) scans the full git history on every PR and
 Rules are Gitleaks' defaults plus the allowlist in `.gitleaks.toml`. Never commit `.env` files.
 Real secrets live only in Vercel and GitHub Actions secrets.
 
+## Security: static analysis (SAST)
+
+CodeQL (`security-extended` queries) scans TypeScript/JavaScript, Python and the GitHub Actions
+workflows on every PR and push to `main`. Findings appear in the repository's **Security → Code
+scanning** tab and as PR checks. The job fails when any finding has a CodeQL security-severity of
+7.0 or higher (high or critical), using `.github/scripts/sarif-gate.mjs`.
+
 Docs: [PRD](docs/PRD.md) · [Architecture](docs/architecture.md) ·
 [Reflection](docs/REFLECTION.md) · [Annotated session log](docs/session-logs/annotated-session-log.md)
 
