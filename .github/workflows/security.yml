@@ -1,6 +1,8 @@
 name: Security
 
-# Repository-wide security gates. #87: secrets detection (Gitleaks) on the full git history.
+# Repository-wide security gates.
+# #87: secrets detection (Gitleaks) on the full git history.
+# #86: SAST (CodeQL) for TypeScript/JavaScript, Python and the workflows themselves.
 on:
   push:
     branches: [main]
@@ -41,3 +43,34 @@ jobs:
           name: gitleaks-report
           path: gitleaks.sarif
           retention-days: 14
+
+  codeql:
+    name: SAST - CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # upload results to the Security tab
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, python, actions]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          # Default queries plus extra security queries.
+          queries: security-extended
+          config: |
+            paths-ignore:
+              - web/src/generated
+              - web/node_modules
+      - id: analyze
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}
+          output: sarif-results
+      - name: Fail on high or critical findings (security-severity >= 7.0)
+        run: node .github/scripts/sarif-gate.mjs sarif-results 7.0
