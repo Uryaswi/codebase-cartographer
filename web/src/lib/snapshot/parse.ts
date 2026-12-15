@@ -10,6 +10,9 @@ export type FieldError = { field: string; message: string };
 export type ParseResult = { ok: true; snapshot: Snapshot } | { ok: false; errors: FieldError[] };
 
 export const SCHEMA = "carto-export/1";
+export const MAX_BYTES = 5 * 1024 * 1024;
+export const MAX_COMMITS = 50_000;
+export const MAX_PATH_LENGTH = 1024;
 
 type Json = Record<string, unknown>;
 
