@@ -5,9 +5,9 @@ name: Mutation testing
 on:
   push:
     branches: [main]
-    paths: ["web/src/lib/**", "web/tests/**", "web/stryker.config.mjs"]
+    paths: ["web/src/lib/**", "web/tests/**", "web/stryker.config.mjs", "web/package*.json"]
   pull_request:
-    paths: ["web/src/lib/**", "web/tests/**", "web/stryker.config.mjs"]
+    paths: ["web/src/lib/**", "web/tests/**", "web/stryker.config.mjs", "web/package*.json"]
   workflow_dispatch:
 
 concurrency:
@@ -28,6 +28,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version-file: web/.nvmrc
@@ -40,3 +42,4 @@ jobs:
         with:
           name: mutation-report
           path: web/reports/mutation/
+          retention-days: 14

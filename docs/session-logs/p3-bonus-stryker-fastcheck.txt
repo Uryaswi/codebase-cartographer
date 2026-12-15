@@ -33,3 +33,28 @@ All files      |  89.96 |   91.65 |      436 |         3 |         40 |        9
   parse.ts     |  83.64 |   87.20 |      184 |         0 |         27 |        9 |        0 |
 ---------------|--------|---------|----------|-----------|------------|----------|----------|
 04:20:56 (76100) INFO MutationTestReportHelper Final mutation score of 89.96 is greater than or equal to break threshold 70
+
+## Review of PR #9 (clear-reviewer + security-reviewer agents): reversed ranges still throw — RED
+     × [z-a] ~ "z" → false 2ms
+     × x[b-a]y ~ "xby" → false 0ms
+     × [!b-a] ~ "q" → true 0ms
+     × [--!] ~ "-" → false 0ms
+     × compiles ANY pattern without throwing (exclude globs come from the URL) 26ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+Counterexample: ["[[-!]"]
+Caused by: AssertionError: expected [Function] to not throw an error but 'SyntaxError: Invalid regular expressi…' was thrown
+"SyntaxError: Invalid regular expression: /^[[-!]$/s: Range out of order in character class"
+SyntaxError: Invalid regular expression: /^[z-a]$/s: Range out of order in character class
+SyntaxError: Invalid regular expression: /^x[b-a]y$/s: Range out of order in character class
+SyntaxError: Invalid regular expression: /^[^b-a]$/s: Range out of order in character class
+SyntaxError: Invalid regular expression: /^[--!]$/s: Range out of order in character class
+      Tests  5 failed | 43 passed (48)
+
+## GREEN: classAt()/rangeBody() port fnmatch.translate range handling (expectations checked against Python 3)
+      Tests  74 passed (74)
+
+## ReDoS on '*' (security-reviewer, pre-existing) — RED
+(vitest hung > 200 s on '*a*a*a*a*a*a*a*b' vs 'a'*1024: catastrophic backtracking confirmed; run stopped)
+## GREEN: stars joined like fnmatch.translate (lookahead + backreference = atomic group)
+'*a*a*a*a*a*a*a*b' vs 'a'*1024: now 0 ms (was > 200 s)
+      Tests  81 passed (81)

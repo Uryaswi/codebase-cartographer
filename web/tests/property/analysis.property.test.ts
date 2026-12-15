@@ -124,12 +124,19 @@ describe("knowledge invariants (F4)", () => {
   });
 });
 
+const globArb = fc.string({
+  unit: fc.constantFrom("[", "]", "!", "-", "^", "\\", "a", "z", "*", "?", "/", "&"),
+  maxLength: 12,
+});
+
 describe("glob invariants", () => {
   it("compiles ANY pattern without throwing (exclude globs come from the URL)", () => {
     fc.assert(
-      fc.property(fc.string(), (pattern) => {
+      // Biased toward glob syntax: plain fc.string() almost never builds a class with a range.
+      fc.property(globArb, (pattern) => {
         expect(() => globToRegExp(pattern)).not.toThrow();
       }),
+      { numRuns: 1000 },
     );
   });
 
