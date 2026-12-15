@@ -28,3 +28,6 @@
  FAIL  tests/unit/analysis/coupling.test.ts > W3 AC2: coupling degree > degree = (200 × shared) // (revsA + revsB)
      30|   it("degree = (200 × shared) // (revsA + revsB)", () => {
       Tests  10 failed | 1 passed (11)
+
+=== W3 coupling — GREEN ===
+      Tests  20 passed (20)
