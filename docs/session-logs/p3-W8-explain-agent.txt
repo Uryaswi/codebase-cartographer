@@ -37,3 +37,24 @@ GREEN:
       Tests  1 failed | 31 passed (32)
 (test expectation corrected: README.md enters the top hotspots once core.py and web/* are excluded)
       Tests  32 passed (32)
+
+## Review of PR #10 (clear-reviewer + security-reviewer agents): REQUEST CHANGES, 3 HIGH
+Findings, and what changed:
+1. canUseTool is not called for every tool use (permissionMode unset -> 'auto' mode;
+   in-repo reads never prompt) -> permissionMode "dontAsk", allowedTools = the three
+   metrics tools, a PreToolUse hook runs decideToolUse on EVERY call, canUseTool denies all.
+2-4. Path guard bypasses (~/.ssh, UNC paths, symlinks, Grep globs "*.ts .env", Glob
+   "../../**") -> removed the cause instead of patching: the agent has NO file tools now
+   (tools: []). guard.ts is a 3-name allowlist; its tests were rewritten to match (the old
+   path tests tested a feature that no longer exists).
+5. Conflict with #63 AC1 / #90 ("never source code or author names") -> metrics-only
+   agent: in-process MCP server with get_hotspot, get_coupling_pair, get_history_summary
+   (the tool names #90 asks for). Authors become author-N aliases (same scheme as
+   carto export --anonymize). Findings sit inside <findings> marked as data.
+   Checked with a NON-anonymized export of this repo: 2 real names, 0 in prompt/tool results.
+6. No option validation / unhandled rejection -> --top 1-20, 0 < budget <= 5, main().catch.
+   Verified (no API call): bad --top / budget / missing file -> one-line error, exit 1.
+Trade-off: run 1's best finding (export.py <-> parse.ts contract, found by reading code)
+is no longer possible by design; that is the privacy rule's cost.
+Not done: declaring jiti as a direct devDependency (needs Grace's OK); SDK install size.
+Run 2 (the user runs it; it spends API credit) still to do.

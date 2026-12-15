@@ -26,9 +26,21 @@ describe("W8 buildBriefing", () => {
     expect(prompt).toContain("cli/a.py <-> web/b.ts (shared 3, degree 85%, cross-module)");
   });
 
-  it("lists knowledge silos with the top author and share", () => {
+  // Changed after the PR #10 review: #63 AC1 / #90 forbid author names in the prompt.
+  it("lists knowledge silos with the top author's alias and share", () => {
     const { prompt } = buildBriefing(commits, sizes);
-    expect(prompt).toContain("core.py (3 revisions, 100% by grace)");
+    expect(prompt).toContain("core.py (3 revisions, 100% by author-1)");
+  });
+
+  it("never sends author names (privacy rule #63 AC1, #90)", () => {
+    const { prompt } = buildBriefing(commits, sizes);
+    expect(prompt).not.toMatch(/grace|ada/);
+  });
+
+  it("marks the findings as data, not instructions (prompt-injection defense)", () => {
+    const { prompt } = buildBriefing(commits, sizes);
+    expect(prompt).toMatch(/<findings>[\s\S]*core\.py[\s\S]*<\/findings>/);
+    expect(prompt).toMatch(/data .*not instructions/);
   });
 
   it("returns the distinct files to inspect, sorted", () => {
