@@ -21,3 +21,18 @@ $ CI=1 npx playwright test e2e/auth.spec.ts
     Expected: "http://localhost:3000/signin?callbackUrl=%2Fw"
     Received: "http://localhost:3000/w"
 -> valid RED: assertion failures (no /signin page, no redirect, no Sign in link); unit suite still runs.
+
+=== /tdd-criterion v2 (manual) — #76 GitHub sign-in — GREEN ===
+Implemented isProtectedPath / safeCallbackUrl / signInRedirectPath and userFromSession;
+wired Auth.js v5 (GitHub provider, JWT sessions, Prisma adapter + Account/Session/VerificationToken migration),
+src/proxy.ts redirect for /w and /w/*, /signin page + server action, /w page with sign-out.
+
+$ npm test
+ Test Files  3 passed (3)
+      Tests  34 passed (34)
+Statements   : 100% ( 14/14 )
+Branches     : 100% ( 10/10 )
+Functions    : 100% ( 5/5 )
+Lines        : 100% ( 13/13 )
+$ npm run lint && npm run format:check && npm run typecheck  -> clean
+$ CI=1 npx playwright test  -> 4 passed (auth.spec.ts x3, home.spec.ts x1)

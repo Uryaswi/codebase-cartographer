@@ -7,8 +7,9 @@ export const DEFAULT_SIGNED_IN_PATH = "/w";
 export const SIGN_IN_PATH = "/signin";
 
 /** True for paths that need a session: every `/w` workspace route. */
-export function isProtectedPath(_pathname: string): boolean {
-  return false; // RED stub
+export function isProtectedPath(pathname: string): boolean {
+  const path = pathname.split("?")[0];
+  return path === "/w" || path.startsWith("/w/");
 }
 
 /**
@@ -16,11 +17,14 @@ export function isProtectedPath(_pathname: string): boolean {
  * are allowed (OWASP A01: no open redirects); anything else falls back to the
  * default signed-in path.
  */
-export function safeCallbackUrl(_raw: string | null | undefined): string {
-  return ""; // RED stub
+export function safeCallbackUrl(raw: string | null | undefined): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) {
+    return DEFAULT_SIGNED_IN_PATH;
+  }
+  return raw;
 }
 
 /** The sign-in URL that returns the user to `pathnameAndSearch` afterwards. */
-export function signInRedirectPath(_pathnameAndSearch: string): string {
-  return ""; // RED stub
+export function signInRedirectPath(pathnameAndSearch: string): string {
+  return `${SIGN_IN_PATH}?callbackUrl=${encodeURIComponent(pathnameAndSearch)}`;
 }

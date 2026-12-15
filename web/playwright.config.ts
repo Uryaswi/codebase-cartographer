@@ -21,5 +21,10 @@ export default defineConfig({
         port: PORT,
         reuseExistingServer: !process.env.CI,
         timeout: 180_000,
+        env: {
+          // Throwaway values so the app boots in E2E; real ones come from .env / CI secrets.
+          AUTH_SECRET: process.env.AUTH_SECRET ?? "e2e-only-secret-never-used-in-production",
+          AUTH_TRUST_HOST: "true",
+        },
       },
 });
