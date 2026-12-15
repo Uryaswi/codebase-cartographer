@@ -1,0 +1,39 @@
+=== W8 #63-66 explain-risks agent (Claude Agent SDK) — RED (2026-12-15 12:26 PST) ===
+Design note: the SDK's native binary is ~312 MB; Vercel functions cap at 250 MB, so the agent runs as a local/CI script, not in a server action.
+⎯⎯⎯⎯⎯⎯ Failed Tests 25 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  25 failed | 6 passed (31)
+
+=== GREEN (buildBriefing + decideToolUse), then REFACTOR (guard path check) ===
+      Tests  31 passed (31)
+
+=== Real run 1 on this repository (Grace ran it in her terminal, 2026-12-15 ~12:40 PST) ===
+$ PYTHONPATH=.. python -m cartographer export --repo .. --anonymize > snapshot.json   (80 commits)
+$ npm run explain -- --snapshot snapshot.json --repo .. --out risk-report.md
+explain-risks: 13 files to inspect in <repo>
+  -> Glob {"pattern":"{cartographer/cli.py,cartographer/analysis/*.py,tests/unit/test_coupling.py,web/package-lock.json,...
+  -> Read cartographer/cli.py
+  -> Read cartographer/analysis/coupling.py
+  -> Read cartographer/analysis/export.py (limit 40)
+  -> Read tests/unit/test_coupling.py (limit 50)
+  -> Read web/src/lib/snapshot/parse.ts (limit 40)
+  -> Read web/src/lib/auth/routes.ts (limit 40)
+  -> Read docs/session-logs/part3-tdd-test-runs.txt, p3-W2-W4-analysis-ts.txt, part2-hotspots.txt (limit 10-15)
+  -> Grep "^def test_" tests/unit/test_coupling.py
+explain-risks: 12 turns, USD 0.2208
+All tool calls were read-only and inside the repo; the guard denied nothing (no attempt outside the rules).
+Report (639 words): docs/session-logs/p3-W8-explain-agent-report-run1.md
+
+What the agent added beyond the numbers:
+- Found an invisible cross-language contract: cartographer/analysis/export.py <-> web/src/lib/snapshot/parse.ts,
+  and proposed a shared fixture test (build_export output must pass parseSnapshot).
+- Separated real risks from noise (lockfile, session logs) and recommended --exclude.
+
+=== Follow-up from the report: --exclude support (test first) ===
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 31 passed (32)
+GREEN:
+     × drops excluded files from every section (e.g. lockfiles, session logs) 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 31 passed (32)
+(test expectation corrected: README.md enters the top hotspots once core.py and web/* are excluded)
+      Tests  32 passed (32)
