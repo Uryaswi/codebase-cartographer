@@ -31,3 +31,13 @@
 
 === W3 coupling — GREEN ===
       Tests  20 passed (20)
+
+=== #48-#51 W4 knowledge (TS port) — RED ===
+     × reports revs, authors, top author, top commits and share 6ms
+     × rounds share down and counts a file listed twice in a commit once 2ms
+     × picks the alphabetically smallest of tied authors 0ms
+     × keeps revs >= minRevs (default 3) and share >= minShare (default 80) 2ms
+     × sorts by share desc, revs desc, path asc 1ms
+     × ignores files matching any exclude glob 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  6 failed (6)
