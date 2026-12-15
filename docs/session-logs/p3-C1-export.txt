@@ -50,3 +50,5 @@ FAILED tests/unit/test_export.py::test_anonymized_document_contains_no_real_name
 83 passed in 5.31s
 All checks passed!
 35 files already formatted
+
+=== /tdd-criterion v2 — #29 C1 AC3 — REFACTOR skipped: _anonymized is 5 lines, pure, typed; nothing worth changing ===

@@ -27,7 +27,9 @@ Feature plans live in `docs/plans/`.
 - CLI: `carto summary [--repo PATH]`,
   `carto hotspots [--repo PATH] [--top N] [--exclude GLOB ...] [--json]`,
   `carto coupling [--repo PATH] [--min-shared N] [--min-degree PCT] [--max-changeset N] [--exclude GLOB ...] [--json]`,
-  `carto knowledge [--repo PATH] [--min-share PCT] [--min-revs N] [--exclude GLOB ...] [--json]` (F4)
+  `carto knowledge [--repo PATH] [--min-share PCT] [--min-revs N] [--exclude GLOB ...] [--json]` (F4),
+  `carto export [--repo PATH] [--exclude GLOB ...] [--anonymize] > snapshot.json` (C1: carto-export/1
+  JSON for the web app; pure builder in `cartographer/analysis/export.py`)
 - CI (`.github/workflows/ci.yml`): lint, tests on Python 3.12/3.13 × Ubuntu/macOS,
   CLI smoke test on this repo, wheel build.
 
