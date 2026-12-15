@@ -1,6 +1,9 @@
 import "server-only";
 
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+
+import { UnauthenticatedError } from "@/lib/auth/guard";
+import { signInRedirectPath } from "@/lib/auth/routes";
 
 import { type Action, authorize, NotFoundError, type Role } from "@/lib/auth/policy";
 import { requireUser } from "@/lib/auth/session";
@@ -29,10 +32,12 @@ export async function requireRole(workspaceSlug: string, action: Action): Promis
 
 /** For pages: like requireRole, but a non-member sees the 404 page. */
 export async function requireRoleOr404(workspaceSlug: string, action: Action): Promise<Access> {
+  // Session expired since the proxy check: back to sign-in rather than the error page.
   try {
     return await requireRole(workspaceSlug, action);
   } catch (error) {
     if (error instanceof NotFoundError) notFound();
+    if (error instanceof UnauthenticatedError) redirect(signInRedirectPath(`/w/${workspaceSlug}`));
     throw error;
   }
 }

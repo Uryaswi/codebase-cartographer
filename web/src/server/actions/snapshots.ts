@@ -25,6 +25,10 @@ export async function uploadSnapshot(
     if (error instanceof NotFoundError) return { error: "Project not found." };
     throw error;
   }
+  const project = await db.project.findUnique({
+    where: { workspaceId_slug: { workspaceId: access.workspace.id, slug: projectSlug } },
+  });
+  if (!project) return { error: "Project not found." };
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a snapshot.json file." };
   if (file.size > MAX_BYTES) return { error: "Document is larger than 5 MB." };
@@ -33,10 +37,6 @@ export async function uploadSnapshot(
     console.warn("snapshot rejected", { workspace: workspaceSlug, errors: result.errors.length });
     return { error: "The snapshot is not valid.", fieldErrors: result.errors.slice(0, 20) };
   }
-  const project = await db.project.findUnique({
-    where: { workspaceId_slug: { workspaceId: access.workspace.id, slug: projectSlug } },
-  });
-  if (!project) return { error: "Project not found." };
   const { commits, sizes, generatedAt } = result.snapshot;
   await db.snapshot.create({
     data: {
