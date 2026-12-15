@@ -1,6 +1,7 @@
-"""Regenerate tests/fixtures/fnmatch-oracle.json: Python fnmatch answers for random globs.
+"""Regenerate tests/fixtures/fnmatch-oracle.json (Python fnmatch answers).
 
-The TS port in src/lib/analysis/globs.ts must agree with every case (tests/unit/analysis/globs-oracle.test.ts).
+The TS port in src/lib/analysis/globs.ts must agree with every case
+(tests/unit/analysis/globs-oracle.test.ts).
 Run: python3 scripts/gen-fnmatch-oracle.py
 """
 
@@ -18,8 +19,11 @@ for _ in range(4000):
         path = "".join(rng.choice(PATH) for _ in range(rng.randint(0, 6)))
     else:  # derive the path from the pattern, so many cases match
         path = "".join(
-            "".join(rng.choice(PATH) for _ in range(rng.randint(0, 2))) if c == "*"
-            else rng.choice(PATH) if c == "?" else c
+            "".join(rng.choice(PATH) for _ in range(rng.randint(0, 2)))
+            if c == "*"
+            else rng.choice(PATH)
+            if c == "?"
+            else c
             for c in pattern
         )
     cases.append([pattern, path, fnmatch.fnmatchcase(path, pattern)])
