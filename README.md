@@ -50,8 +50,12 @@ scanning** tab and as PR checks. The job fails when any finding has a CodeQL sec
 `.github/workflows/ai-review.yml` runs `anthropics/claude-code-action` on every non-draft PR from
 this repository and posts one review comment in the C.L.E.A.R. format of
 [`clear-reviewer`](.claude/agents/clear-reviewer.md). It needs the `ANTHROPIC_API_KEY` repo secret.
-PRs from forks never get the secret (`pull_request` trigger) and are skipped. The reviewer can only
-read the code and run `gh pr diff/view/comment`; it cannot push, commit or approve.
+PRs from forks never get the secret (`pull_request` trigger) and are skipped, as are Dependabot PRs
+(Dependabot runs get no Actions secrets). Each PR gets one comment, updated on every push. The reviewer can only
+read the code, the linked issue and git history (`gh pr diff/view/checks/comment`, `gh issue view`,
+`git log/diff`); it cannot push, commit or approve.
+Threat note: the job runs on the PR's checkout, so project hooks in `.claude/` come from the PR.
+Only collaborators with write access reach this path, and they could already change workflows.
 
 Docs: [PRD](docs/PRD.md) · [Architecture](docs/architecture.md) ·
 [Reflection](docs/REFLECTION.md) · [Annotated session log](docs/session-logs/annotated-session-log.md)
