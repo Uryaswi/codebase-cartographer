@@ -44,3 +44,6 @@
 
 === W4 knowledge — GREEN ===
       Tests  26 passed (26)
+
+=== REFACTOR: extract countChanges() from rankHotspots (no behavior change) ===
+      Tests  26 passed (26)
