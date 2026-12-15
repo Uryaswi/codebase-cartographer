@@ -1,0 +1,32 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from cartographer.cli import main
+from tests.cli.gitrepo import commit_files, git
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    git(tmp_path, "init", "-q")
+    commit_files(tmp_path, "Ada", "2026-01-01", {"a.py": "1\n2\n", "gone.py": "x\n"})
+    commit_files(tmp_path, "Bob", "2026-01-02", {"a.py": "1\n2\n3\n"})
+    return tmp_path
+
+
+def run_export(repo: Path, capsys: pytest.CaptureFixture[str], *extra: str) -> dict:
+    assert main(["export", "--repo", str(repo), *extra]) == 0
+    return json.loads(capsys.readouterr().out)
+
+
+def test_export_prints_one_carto_export_document(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    doc = run_export(repo, capsys)
+    assert doc["schema"] == "carto-export/1"
+    assert len(doc["generated_at"]) == 10  # ISO YYYY-MM-DD
+    assert [c["author"] for c in doc["commits"]] == ["Bob", "Ada"]
+    assert doc["commits"][0]["date"] == "2026-01-02"
+    assert doc["commits"][0]["changes"] == [{"path": "a.py", "added": 1, "deleted": 0}]
+    assert doc["sizes"]["a.py"] == 3

@@ -35,6 +35,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--exclude", nargs="+", action="extend", default=[], metavar="GLOB"
     )
     coupling.add_argument("--json", action="store_true", help="Output JSON.")
+    export = sub.add_parser("export", help="carto-export/1 JSON for the web app.")
+    _add_repo(export)
     return parser
 
 
@@ -64,6 +66,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _run_hotspots(args, commits)
         if args.command == "coupling":
             return _run_coupling(args, commits)
+        if args.command == "export":
+            print("{}")
+            return 0
     except subprocess.CalledProcessError as exc:
         print(f"error: git failed: {exc.stderr.strip()}", file=sys.stderr)
         return 1
