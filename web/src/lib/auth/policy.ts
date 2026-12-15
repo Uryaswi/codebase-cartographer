@@ -17,22 +17,25 @@ export type Action =
 export class NotFoundError extends Error {}
 export class ForbiddenError extends Error {}
 
+const MEMBER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
+  "view",
+  "compare",
+  "file:claim",
+  "note:write",
+  "risk:explain",
+]);
+
 export function can(role: Role, action: Action): boolean {
-  void role;
-  void action;
-  return false;
+  return role === "ADMIN" || MEMBER_ACTIONS.has(action);
 }
 
 /** W5 AC2: no membership → NotFound (never reveal the workspace exists). */
 export function authorize(role: Role | null, action: Action): void {
-  void role;
-  void action;
+  if (role === null) throw new NotFoundError("Not found");
+  if (!can(role, action)) throw new ForbiddenError(`Role ${role} may not ${action}`);
 }
 
-/** W5 AC3: may this change leave the workspace with no Admin? */
+/** W5 AC3: would changing `target` to `newRole` (null = remove) leave no Admin? */
 export function leavesNoAdmin(adminCount: number, target: Role, newRole: Role | null): boolean {
-  void adminCount;
-  void target;
-  void newRole;
-  return false;
+  return target === "ADMIN" && newRole !== "ADMIN" && adminCount <= 1;
 }
