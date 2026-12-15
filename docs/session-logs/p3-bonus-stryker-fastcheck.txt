@@ -1,0 +1,35 @@
+=== Bonus: Stryker mutation testing + fast-check property tests (2026-12-15 12:17 PST) ===
+
+## Stryker run 1 (before new tests)
+All files 85.65% (399 killed, 1 timeout, 44 survived, 23 no coverage); globs.ts 62.07%, parse.ts 83.64%, policy.ts 94.59%
+globs.ts: character-class branch (lines 14-20) had NO test coverage.
+
+## New glob tests (from fnmatch semantics, checked against Python) — RED
+     × x[ ~ "x[" → true 2ms
+     × []] ~ "]" → true 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+SyntaxError: Invalid regular expression: /^x[$/s: Unterminated character class
+      Tests  2 failed | 18 passed (20)
+Python: fnmatch.fnmatchcase("x[", "x[") -> True; fnmatchcase("]", "[]]") -> True
+Bug 1: unclosed '[' builds an invalid RegExp -> SyntaxError. Exclude globs come from the URL (?exclude=x[), so any Member could crash the project page.
+Bug 2: ']' right after '[' (or '[!') must be a class member, as in fnmatch.
+
+## GREEN: classAt() follows fnmatch.translate; unclosed '[' is a literal
+      Tests  65 passed (65)
+
+## Stryker run 2 (after glob + policy tests and fix)
+               | % Mutation score |          |           |            |          |          |
+File           |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+---------------|--------|---------|----------|-----------|------------|----------|----------|
+All files      |  89.96 |   91.65 |      436 |         3 |         40 |        9 |        0 |
+ analysis      |  94.37 |   94.37 |      215 |         3 |         13 |        0 |        0 |
+  coupling.ts  |  95.52 |   95.52 |       64 |         0 |          3 |        0 |        0 |
+  globs.ts     |  92.41 |   92.41 |       70 |         3 |          6 |        0 |        0 |
+  hotspots.ts  |  96.55 |   96.55 |       28 |         0 |          1 |        0 |        0 |
+  knowledge.ts |  94.64 |   94.64 |       53 |         0 |          3 |        0 |        0 |
+ auth          | 100.00 |  100.00 |       37 |         0 |          0 |        0 |        0 |
+  policy.ts    | 100.00 |  100.00 |       37 |         0 |          0 |        0 |        0 |
+ snapshot      |  83.64 |   87.20 |      184 |         0 |         27 |        9 |        0 |
+  parse.ts     |  83.64 |   87.20 |      184 |         0 |         27 |        9 |        0 |
+---------------|--------|---------|----------|-----------|------------|----------|----------|
+04:20:56 (76100) INFO MutationTestReportHelper Final mutation score of 89.96 is greater than or equal to break threshold 70
