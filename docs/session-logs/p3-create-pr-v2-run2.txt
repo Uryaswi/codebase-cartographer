@@ -23,3 +23,19 @@ Verdict: CHANGES REQUESTED — 2 MEDIUM, 2 LOW, all about the skill's own instru
 ls-remote check does not compare SHAs; raw remote URL may echo a token).
 No code issues: no push in v2, explicit -R on gh pr create, test helper change safe.
 Fixed in SKILL.md (see CHANGELOG "v2 review fixes"); step 3 onward continues after the user pushes.
+
+## 3. Push (user)
+User ran: git push -u fork feat/81-create-pr-skill
+$ git ls-remote --heads fork feat/81-create-pr-skill  -> 00fb966da842
+$ git rev-parse HEAD                                    -> 00fb966da842   (match: pushed head = reviewed commit)
+
+## 4-5. PR body from template + gh pr create -R shanmeng/codebase-cartographer
+Slug read with `gh repo view ... nameWithOwner` (raw remote URL not logged).
+Python section filled with step 1 numbers; Web: "No web changes"; security: verdict + 0 open findings.
+-> https://github.com/shanmeng/codebase-cartographer/pull/8
+
+## v2 result
+Every v1 problem avoided: right repository (-R), human push with SHA check, Refs instead of Closes,
+security review before push (it found 4 issues in the skill itself, fixed), worktree env handled.
+Remaining friction for a v3: the PR body is still hand-assembled from the template; a helper that
+fills the check numbers automatically would remove copy errors.
