@@ -29,3 +29,8 @@ FAILED tests/unit/test_export.py::test_excluded_files_are_absent_from_commits_an
 FAILED tests/unit/test_export.py::test_commit_touching_only_excluded_files_keeps_its_hash
 FAILED tests/unit/test_export.py::test_any_matching_glob_excludes - Assertion...
 4 failed, 75 passed in 4.96s
+
+=== /tdd-criterion v2 — #30 C1 AC4 — GREEN ===
+79 passed in 5.07s
+All checks passed!
+34 files already formatted

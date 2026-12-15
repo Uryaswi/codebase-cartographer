@@ -111,7 +111,10 @@ def _run_export(args: argparse.Namespace, commits: list[Commit]) -> int:
     root = gitlog.repo_root(args.repo)
     paths = {change.path for commit in commits for change in commit.changes}
     doc = build_export(
-        commits, _read_sizes(root, paths), generated_at=date.today().isoformat()
+        commits,
+        _read_sizes(root, paths),
+        generated_at=date.today().isoformat(),
+        exclude=args.exclude,
     )
     print(report.format_export_json(doc))
     return 0

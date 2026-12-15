@@ -1,6 +1,7 @@
 """Build the carto-export/1 document (pure: commits and sizes in, dict out)."""
 
 from collections.abc import Mapping, Sequence
+from fnmatch import fnmatch
 
 from cartographer.models import Commit, FileChange
 
@@ -18,19 +19,27 @@ def build_export(
     return {
         "schema": SCHEMA,
         "generated_at": generated_at,
-        "commits": [_commit_dict(commit) for commit in commits],
-        "sizes": dict(sizes),
+        "commits": [_commit_dict(commit, exclude) for commit in commits],
+        "sizes": {p: n for p, n in sizes.items() if not _is_excluded(p, exclude)},
     }
 
 
-def _commit_dict(commit: Commit) -> dict:
+def _commit_dict(commit: Commit, exclude: Sequence[str]) -> dict:
     return {
         "hash": commit.hash,
         "date": commit.date.isoformat(),
         "author": commit.author,
-        "changes": [_change_dict(change) for change in commit.changes],
+        "changes": [
+            _change_dict(change)
+            for change in commit.changes
+            if not _is_excluded(change.path, exclude)
+        ],
     }
 
 
 def _change_dict(change: FileChange) -> dict:
     return {"path": change.path, "added": change.added, "deleted": change.deleted}
+
+
+def _is_excluded(path: str, patterns: Sequence[str]) -> bool:
+    return any(fnmatch(path, pattern) for pattern in patterns)
