@@ -25,6 +25,19 @@ pyproject.toml                         src/requests/__init__.py              7  
 Known limitation: history isn't followed across renames (`git log` without `--follow`),
 so a moved file's earlier commits are counted under its old, now-deleted path.
 
+## Security: secrets detection
+
+Gitleaks checks every commit for secrets, both locally and in CI:
+
+```bash
+brew install pre-commit   # or: pip install pre-commit
+pre-commit install        # once per clone; runs Gitleaks on staged changes before each commit
+```
+
+CI (`.github/workflows/security.yml`) scans the full git history on every PR and push to `main`.
+Rules are Gitleaks' defaults plus the allowlist in `.gitleaks.toml`. Never commit `.env` files.
+Real secrets live only in Vercel and GitHub Actions secrets.
+
 Docs: [PRD](docs/PRD.md) · [Architecture](docs/architecture.md) ·
 [Reflection](docs/REFLECTION.md) · [Annotated session log](docs/session-logs/annotated-session-log.md)
 
