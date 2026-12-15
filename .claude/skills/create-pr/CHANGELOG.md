@@ -22,3 +22,11 @@ Every change answers a problem seen in run 1.
 | + | macOS CI jobs cancelled in the queue were read as failures | Note to report them as infrastructure |
 
 Tested on real run 2: `docs/session-logs/p3-create-pr-v2-run2.txt`.
+
+### v2 review fixes (security-reviewer on this branch)
+| Finding | Change |
+|---|---|
+| MEDIUM: a secret "fixed" by a new commit is still pushed in history | Stop on any secret; user rotates and rewrites history first |
+| MEDIUM: open findings described in a public PR body | Body gets verdict + counts; details only with the user's OK |
+| LOW: `ls-remote` check passes for any branch of that name | Compare remote SHA with `git rev-parse HEAD`; re-review after fixes |
+| LOW: raw remote URL can echo an embedded token | Read the slug with `gh repo view ... nameWithOwner`; never log the URL |

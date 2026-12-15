@@ -11,7 +11,9 @@ Open a PR for the current branch. Never push yourself: project settings deny
 
 ## 0. Target
 - Repository for PRs: the remote named `fork` if it exists (Vercel, CI secrets),
-  else `origin`. Get `<owner/repo>` with `git remote get-url <remote>`.
+  else `origin`. Get `<owner/repo>` with
+  `gh repo view "$(git remote get-url <remote>)" --json nameWithOwner -q .nameWithOwner`;
+  never print or log the raw remote URL (it may contain a token).
 - Issues live in `Uryaswi/codebase-cartographer`. Link them as
   `Refs Uryaswi/codebase-cartographer#N` (a PR in another repository cannot
   `Closes` them).
@@ -26,12 +28,20 @@ Open a PR for the current branch. Never push yourself: project settings deny
   main checkout's tools; an environment failure is not a code failure.
 
 ## 2. Security review
-Run the `security-reviewer` agent on `git diff <remote>/main...HEAD`. Fix
-CRITICAL/HIGH findings before continuing; list the rest in the PR body.
+Run the `security-reviewer` agent on `git diff <remote>/main...HEAD`.
+- A secret or credential in ANY commit of the branch: stop. Do not ask for the
+  push. Tell the user to rotate it and remove it from the branch history
+  (a rebase or squash they run), then review again. A follow-up commit that
+  deletes it is not enough: the push would publish the history.
+- Fix other CRITICAL/HIGH findings. If anything changed, run the review again.
+- MEDIUM/LOW left open: count them for the PR body; ask the user before
+  writing their details into a public PR.
 
 ## 3. Push (user)
 Ask the user to run exactly: `git push -u <remote> <branch>`, and wait.
-Confirm with `git ls-remote --heads <remote> <branch>`.
+Confirm the pushed head is the reviewed commit: the SHA from
+`git ls-remote --heads <remote> <branch>` must equal `git rev-parse HEAD`.
+Stop if it differs.
 
 ## 4. PR body
 Fill `.github/pull_request_template.md`:
@@ -40,7 +50,7 @@ Fill `.github/pull_request_template.md`:
   name the worktree if one was used.
 - Checks: fill the Python and/or Web section for what changed, with the
   actual numbers from step 1; write "No Python/web changes" for the other.
-- Security: summarize the step 2 verdict.
+- Security: the step 2 verdict and the count of open findings by severity.
 - AI disclosure: tool/model, honest % AI-generated, what the human reviewed.
 End with the attribution line from the session instructions, if any.
 

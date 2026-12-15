@@ -1,0 +1,25 @@
+=== /create-pr v2 — real run 2 on branch feat/81-create-pr-skill (2026-12-15 12:06 PST) ===
+
+## 0. Target
+$ git remote get-url fork
+https://github.com/shanmeng/codebase-cartographer.git
+$ git diff --name-only fork/main...HEAD
+.claude/skills/create-pr/CHANGELOG.md
+.claude/skills/create-pr/SKILL.md
+.claude/skills/create-pr/versions/SKILL.v1.md
+docs/session-logs/p3-create-pr-v1-run1.txt
+tests/hooks/test_hooks.py
+
+## 1. Checks (Python changed: tests/hooks; no web/ changes)
+$ .venv/bin/pytest -q  (main checkout venv; worktree has none)
+115 passed in 7.24s
+$ ruff check . && ruff format --check .
+All checks passed!
+45 files already formatted
+
+## 2. Security review (security-reviewer agent, read-only subagent)
+Verdict: CHANGES REQUESTED — 2 MEDIUM, 2 LOW, all about the skill's own instructions
+(secret left in history after a "fix" commit; open findings published in PR body;
+ls-remote check does not compare SHAs; raw remote URL may echo a token).
+No code issues: no push in v2, explicit -R on gh pr create, test helper change safe.
+Fixed in SKILL.md (see CHANGELOG "v2 review fixes"); step 3 onward continues after the user pushes.
