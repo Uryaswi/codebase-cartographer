@@ -30,6 +30,10 @@ npm run dev        # http://localhost:3000
 | `npm test`             | Vitest unit tests, coverage threshold 70%                   |
 | `npm run e2e`          | Playwright E2E (run `npx playwright install chromium` once) |
 
+CI runs the same checks on every pull request (`.github/workflows/web.yml`). The coverage
+table appears in the job summary, and a failed E2E run uploads the Playwright report as an
+artifact.
+
 ## Data model
 
 `User`, `Workspace`, `Membership` (role per workspace), `Project`, `Snapshot` (validated

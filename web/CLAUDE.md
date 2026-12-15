@@ -23,6 +23,9 @@ Next.js agent rules (this Next.js version differs from training data): @AGENTS.m
 - `npm run e2e`: Playwright; starts `next dev` locally, or `build && start` when `CI` is set.
   `E2E_BASE_URL=<url>` runs against a deployed preview instead
 - `npm run db:migrate` (dev) / `npm run db:deploy` (CI, Vercel)
+- CI: `.github/workflows/web.yml` runs on every PR and push to main: lint + Prettier,
+  typecheck, Vitest with coverage (Postgres service, migrations applied), then Playwright E2E
+  against a production build. Any failing step fails the workflow
 
 ## Layout
 
