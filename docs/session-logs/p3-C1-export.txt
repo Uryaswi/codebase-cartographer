@@ -10,3 +10,8 @@ $ pytest -q && ruff check . && ruff format --check .
 74 passed in 4.44s
 All checks passed!
 34 files already formatted
+
+=== /tdd-criterion v2 — #27 C1 AC1 — REFACTOR (extract _commit_dict/_change_dict) ===
+74 passed in 4.38s
+All checks passed!
+34 files already formatted
