@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const ANALYSES = [
   {
     title: "Hotspots",
@@ -17,6 +19,14 @@ export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-6 py-20">
       <header className="flex flex-col gap-4">
+        <nav className="flex justify-end">
+          <Link
+            href="/signin"
+            className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium dark:border-zinc-700"
+          >
+            Sign in
+          </Link>
+        </nav>
         <h1 className="text-4xl font-semibold tracking-tight">Codebase Cartographer</h1>
         <p className="text-lg text-zinc-600 dark:text-zinc-400">
           Find the risky parts of a codebase from its git history, then share the findings with your

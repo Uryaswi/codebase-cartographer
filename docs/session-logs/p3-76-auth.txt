@@ -1,0 +1,50 @@
+=== /tdd-criterion v2 (applied manually to web/; v2 only supports pytest) — #76 GitHub sign-in — RED ===
+Issue #76 (gh issue view 76): unauthenticated /w/* -> /signin; server actions without a session throw before the DB.
+Added: tests/unit/auth/routes.test.ts, tests/unit/auth/guard.test.ts, e2e/auth.spec.ts
+Interface stubs only: src/lib/auth/routes.ts, src/lib/auth/guard.ts (return wrong constants, no logic)
+
+$ npm test
+ Test Files  2 failed | 1 passed (3)
+      Tests  24 failed | 10 passed (34)
+
+$ CI=1 npx playwright test e2e/auth.spec.ts
+    Error: expect(page).toHaveURL(expected) failed
+    Expected: "http://localhost:3000/signin?callbackUrl=%2Fw%2Facme%2Fprojects%2Fapi%3Ftab%3Dcoupling"
+    Received: "http://localhost:3000/w/acme/projects/api?tab=coupling"
+    Error: expect(page).toHaveURL(expected) failed
+    Expected: "http://localhost:3000/signin?callbackUrl=%2Fw%2Facme%2Fprojects%2Fapi%3Ftab%3Dcoupling"
+    Received: "http://localhost:3000/w/acme/projects/api?tab=coupling"
+    Error: expect(page).toHaveURL(expected) failed
+    Expected: "http://localhost:3000/signin?callbackUrl=%2Fw%2Facme%2Fprojects%2Fapi%3Ftab%3Dcoupling"
+    Received: "http://localhost:3000/w/acme/projects/api?tab=coupling"
+    Error: expect(page).toHaveURL(expected) failed
+    Expected: "http://localhost:3000/signin?callbackUrl=%2Fw"
+    Received: "http://localhost:3000/w"
+-> valid RED: assertion failures (no /signin page, no redirect, no Sign in link); unit suite still runs.
+
+=== /tdd-criterion v2 (manual) — #76 GitHub sign-in — GREEN ===
+Implemented isProtectedPath / safeCallbackUrl / signInRedirectPath and userFromSession;
+wired Auth.js v5 (GitHub provider, JWT sessions, Prisma adapter + Account/Session/VerificationToken migration),
+src/proxy.ts redirect for /w and /w/*, /signin page + server action, /w page with sign-out.
+
+$ npm test
+ Test Files  3 passed (3)
+      Tests  34 passed (34)
+Statements   : 100% ( 14/14 )
+Branches     : 100% ( 10/10 )
+Functions    : 100% ( 5/5 )
+Lines        : 100% ( 13/13 )
+$ npm run lint && npm run format:check && npm run typecheck  -> clean
+$ CI=1 npx playwright test  -> 4 passed (auth.spec.ts x3, home.spec.ts x1)
+
+=== /tdd-criterion v2 (manual) — #76 GitHub sign-in — REFACTOR ===
+routes.ts: isProtectedPath reuses DEFAULT_SIGNED_IN_PATH; same-origin check extracted to isSameOriginPath().
+w/page.tsx: redirect uses DEFAULT_SIGNED_IN_PATH instead of a literal. Tests untouched.
+$ npm test -> 34 passed, coverage 100%; lint/format/typecheck clean; E2E 4 passed
+
+--- Friction for /tdd-criterion v3 (to fix in the skill) ---
+1. v2 hard-codes pytest/ruff; web needs npm test, lint, format:check, typecheck and Playwright.
+2. Area map only knows F2-F4; web issues are W1-W9 and #76 (auth) with modules under web/src/lib/<area>.
+3. Log path is hw5-<F>-<AC>.txt; P3 needs p3-<issue>-<slug>.txt.
+4. No guidance for E2E RED: needs a production build (CI=1) and env (AUTH_SECRET) to fail on assertions.
+5. Next 16 route types need 'next typegen' before tsc (added to npm run typecheck).

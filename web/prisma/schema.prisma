@@ -24,7 +24,7 @@ enum NoteTarget {
   COUPLING
 }
 
-/// A signed-in person. Auth.js adapter tables (Account, Session) are added in #76.
+/// A signed-in person. Created or updated by Auth.js on GitHub sign-in (#76).
 model User {
   id            String    @id @default(cuid())
   name          String?
@@ -33,10 +33,54 @@ model User {
   image         String?
   createdAt     DateTime  @default(now())
 
+  accounts    Account[]
+  sessions    Session[]
   memberships Membership[]
   snapshots   Snapshot[]
   ownerships  Ownership[]
   notes       Note[]
+}
+
+/// Auth.js: a linked OAuth account (GitHub). Shape required by @auth/prisma-adapter.
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+/// Auth.js: database session. Unused while the JWT strategy is on, kept for the adapter.
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Auth.js: one-time tokens (email sign-in). Unused with GitHub only, kept for the adapter.
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
 }
 
 model Workspace {
