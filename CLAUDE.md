@@ -68,14 +68,15 @@ Feature plans live in `docs/plans/`.
      `refactor(coupling): <what changed>`
 
 ## Claude Code hooks (`.claude/settings.json`, scripts in `.claude/hooks/`)
-- PreToolUse `protect_files.py`: blocks Read/Edit/Write of `.env*` (not `.env.example`),
-  edits to existing `prisma/migrations/**`, and lockfile edits.
+- PreToolUse `protect_files.py`: blocks Read/Edit/Write/Grep of `.env*` at any depth and
+  any case (not `.env.example`), edits to existing `prisma/migrations/**`, and lockfile
+  edits. Fails closed: malformed input blocks.
 - PostToolUse `format_lint.py`: after every Edit/Write, `ruff check --fix` + `ruff format`
   on `.py`; Prettier + `eslint --fix` on `web/` TS/JS. Unfixable problems exit 2 back to Claude.
 - Stop `run_tests.py`: runs `npm test` (web changes) and `pytest -q` (Python changes) on
   uncommitted work; failures block Claude from finishing.
 - Hooks are stdlib Python; tests in `tests/hooks/`. They need `.venv` (ruff, pytest) and
-  `web/node_modules`; missing tools are skipped, not failed.
+  `web/node_modules`; missing tools are skipped with a notice. Timeouts block.
 
 ## Do
 - Run `pytest -q` after every change and report the result.

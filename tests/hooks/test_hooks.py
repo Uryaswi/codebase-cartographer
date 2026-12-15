@@ -111,3 +111,79 @@ def test_format_hook_ignores_files_outside_the_repo(
     result = run_hook("format_lint.py", tool_event("Write", str(outside)), repo)
     assert result.returncode == 0
     assert outside.read_text() == "x=1\n"
+
+
+# --- Review follow-ups (PR #2 C.L.E.A.R. + security review) ---
+
+
+@pytest.mark.parametrize("path", ["web/.ENV", "web/.Env.Local"])
+def test_env_match_ignores_letter_case(repo: Path, path: str) -> None:
+    assert run_hook("protect_files.py", tool_event("Read", path), repo).returncode == 2
+
+
+@pytest.mark.parametrize(
+    "tool_input", [{"pattern": "KEY", "path": "web/.env.local"}, {"glob": "**/.env*"}]
+)
+def test_grep_on_env_files_is_blocked(repo: Path, tool_input: dict) -> None:
+    event = {"tool_name": "Grep", "tool_input": tool_input}
+    assert run_hook("protect_files.py", event, repo).returncode == 2
+
+
+def test_grep_on_source_is_allowed(repo: Path) -> None:
+    event = {"tool_name": "Grep", "tool_input": {"pattern": "x", "path": "web/src"}}
+    assert run_hook("protect_files.py", event, repo).returncode == 0
+
+
+def test_malformed_input_fails_closed(repo: Path) -> None:
+    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(repo)}
+    result = subprocess.run(
+        [sys.executable, str(HOOKS / "protect_files.py")],
+        input="{not json",
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert result.returncode == 2
+    assert "fails closed" in result.stderr
+
+
+def _git_repo(path: Path) -> Path:
+    subprocess.run(["git", "init", "-q"], cwd=path, check=True)
+    venv_bin = Path(__file__).resolve().parents[2] / ".venv"
+    if venv_bin.exists():
+        (path / ".venv").symlink_to(venv_bin)
+    return path
+
+
+def test_stop_hook_blocks_on_failing_test_in_new_untracked_folder(
+    tmp_path: Path,
+) -> None:
+    repo = _git_repo(tmp_path)
+    (repo / "pkg").mkdir()
+    (repo / "pkg/test_new.py").write_text("def test_x():\n    assert 1 == 2\n")
+    result = run_hook("run_tests.py", {}, repo)
+    assert result.returncode == 2
+    assert "python tests (pytest -q) failed" in result.stderr
+
+
+def test_stop_hook_skips_outside_a_git_repo(tmp_path: Path) -> None:
+    result = run_hook("run_tests.py", {}, tmp_path)
+    assert result.returncode == 0
+    assert "skipped" in result.stderr
+
+
+def test_format_hook_fixes_python_and_passes(tmp_path: Path) -> None:
+    repo = _git_repo(tmp_path)
+    source = repo / "mod.py"
+    source.write_text("import os\nx   =  1\n")
+    result = run_hook("format_lint.py", tool_event("Write", "mod.py"), repo)
+    assert result.returncode == 0
+    assert source.read_text() == "x = 1\n"
+
+
+def test_format_hook_reports_unfixable_python_problem(tmp_path: Path) -> None:
+    repo = _git_repo(tmp_path)
+    (repo / "mod.py").write_text("def f():\n    return undefined_name\n")
+    result = run_hook("format_lint.py", tool_event("Write", "mod.py"), repo)
+    assert result.returncode == 2
+    assert "F821" in result.stderr
