@@ -67,3 +67,9 @@ describe("W2 AC3: hotspot exclude globs", () => {
     ]);
   });
 });
+
+describe("W2 edge case: paths named like Object.prototype members", () => {
+  it("treats a file called toString with no size as missing", () => {
+    expect(rankHotspots([makeCommit("a", "toString")], {})).toEqual([]);
+  });
+});
