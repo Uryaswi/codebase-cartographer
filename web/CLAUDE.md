@@ -53,6 +53,17 @@ Next.js agent rules (this Next.js version differs from training data): @AGENTS.m
 - `package.json` `overrides` pins `effect` to `^3.22.6` (GHSA-7589-6fvf-x4pw, a ReDoS pulled in by
   `prisma` → `@prisma/config`). Remove it once Prisma ships a patched `@prisma/config`
 
+## Security: OWASP Top 10 (2025)
+
+Full mapping of risks to controls: @../docs/security/owasp-top10.md
+
+- A01 Broken Access Control: `requireUser()` first, then workspace role from the DB
+- A03 Supply chain: `npm audit` gate, Dependabot, committed lockfile
+- A05 Injection: Prisma queries only (no `$queryRawUnsafe`), validate uploads, no
+  `dangerouslySetInnerHTML`
+- A07 Authentication: Auth.js + `safeCallbackUrl()` against open redirects
+- Before every PR: run the `security-reviewer` agent on the diff and resolve its findings
+
 ## Conventions
 
 - Authorization is checked server-side in every server action (W5 `requireRole()`)
