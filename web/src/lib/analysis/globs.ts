@@ -67,11 +67,9 @@ function classAt(pattern: string, start: number): { source: string; end: number 
   if (end === -1) return null;
   const raw = pattern.slice(first, end);
   let stuff = raw.includes("-") ? rangeBody(pattern, first, end) : escapeClass(raw);
-  stuff = stuff.replace(/[&~|]/g, "\\$&");
   if (stuff === "") return { source: "(?!)", end };
   if (stuff === "!") return { source: ".", end };
   if (stuff[0] === "!") stuff = `^${stuff.slice(1)}`;
-  else if (stuff[0] === "^" || stuff[0] === "[") stuff = `\\${stuff}`;
   return { source: `[${stuff}]`, end };
 }
 
@@ -97,12 +95,15 @@ function rangeBody(pattern: string, first: number, end: number): string {
       chunks.splice(n, 1);
     }
   }
-  return chunks.map((c) => escapeClass(c).replace(/-/g, "\\-")).join("-");
+  return chunks.map(escapeClass).join("-"); // a "-" inside a chunk is literal
 }
 
-/** Escape what is special inside a JS character class (backslash and `]`). */
+/**
+ * Escape, in ONE pass, every character that can be special inside a JS character
+ * class: backslash, brackets, `^`, `-`, and fnmatch's set-operation characters `&~|`.
+ */
 function escapeClass(text: string): string {
-  return text.replace(/\\/g, "\\\\").replace(/]/g, "\\]");
+  return text.replace(/[\\\]\[^\-&~|]/g, "\\$&");
 }
 
 export function isExcluded(path: string, patterns: readonly string[]): boolean {

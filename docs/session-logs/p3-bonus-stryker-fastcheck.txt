@@ -63,3 +63,8 @@ SyntaxError: Invalid regular expression: /^[--!]$/s: Range out of order in chara
 All files 88.74% (511 mutants: 17 timeout, 58 survived). globs.ts 87.10% (145 mutants; the fnmatch port added code),
 policy.ts 100%, parse.ts 83.64%. Break threshold 70: pass.
 Suite: 181 tests (glob, 4,000-case fnmatch oracle, 14 properties) pass.
+
+## CodeQL js/incomplete-sanitization (2 high, globs.ts:70/:100) on PR #9
+Cause: escaping was split across replace() calls (backslash in escapeClass, then &~| and - elsewhere),
+which CodeQL cannot follow. Fix: escapeClass escapes \ ] [ ^ - & ~ | in one pass; the extra
+replace() calls are gone. 81 glob/oracle/property tests (incl. 4,000 fnmatch cases) unchanged: pass.
