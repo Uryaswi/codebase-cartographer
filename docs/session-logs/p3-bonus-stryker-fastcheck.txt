@@ -58,3 +58,8 @@ SyntaxError: Invalid regular expression: /^[--!]$/s: Range out of order in chara
 ## GREEN: stars joined like fnmatch.translate (lookahead + backreference = atomic group)
 '*a*a*a*a*a*a*a*b' vs 'a'*1024: now 0 ms (was > 200 s)
       Tests  81 passed (81)
+
+## Stryker after the review fixes (run 3)
+All files 88.74% (511 mutants: 17 timeout, 58 survived). globs.ts 87.10% (145 mutants; the fnmatch port added code),
+policy.ts 100%, parse.ts 83.64%. Break threshold 70: pass.
+Suite: 181 tests (glob, 4,000-case fnmatch oracle, 14 properties) pass.
