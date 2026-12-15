@@ -5,3 +5,6 @@
      × uses the first value when a param is repeated 1ms
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
       Tests  4 failed | 2 passed (6)
+
+=== #68 — GREEN ===
+      Tests  6 passed (6)
