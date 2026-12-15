@@ -4,10 +4,12 @@ import argparse
 import subprocess
 import sys
 from collections.abc import Iterable, Sequence
+from datetime import date
 from pathlib import Path
 
 from cartographer import gitlog, report
 from cartographer.analysis.coupling import analyze_coupling
+from cartographer.analysis.export import build_export
 from cartographer.analysis.hotspots import rank_hotspots
 from cartographer.models import Commit
 
@@ -67,8 +69,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "coupling":
             return _run_coupling(args, commits)
         if args.command == "export":
-            print("{}")
-            return 0
+            return _run_export(args, commits)
     except subprocess.CalledProcessError as exc:
         print(f"error: git failed: {exc.stderr.strip()}", file=sys.stderr)
         return 1
@@ -100,6 +101,16 @@ def _run_coupling(args: argparse.Namespace, commits: list[Commit]) -> int:
         print(report.format_coupling_json(results))
     else:
         print(report.format_coupling_table(results))
+    return 0
+
+
+def _run_export(args: argparse.Namespace, commits: list[Commit]) -> int:
+    root = gitlog.repo_root(args.repo)
+    paths = {change.path for commit in commits for change in commit.changes}
+    doc = build_export(
+        commits, _read_sizes(root, paths), generated_at=date.today().isoformat()
+    )
+    print(report.format_export_json(doc))
     return 0
 
 
