@@ -8,3 +8,11 @@ updates:
     directory: /
     schedule:
       interval: monthly
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    # One PR per week for minor/patch bumps, so the queue stays reviewable.
+    groups:
+      web-minor-and-patch:
+        update-types: [minor, patch]
