@@ -1,6 +1,7 @@
 """Build the carto-export/1 document (pure: commits and sizes in, dict out)."""
 
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 
 from cartographer.analysis.globs import is_excluded
 from cartographer.models import Commit, FileChange
@@ -17,6 +18,8 @@ def build_export(
     anonymize: bool = False,
 ) -> dict:
     """carto-export/1: schema id, ISO generation date, commits, current sizes."""
+    if anonymize:
+        commits = _anonymized(commits)
     return {
         "schema": SCHEMA,
         "generated_at": generated_at,
@@ -40,3 +43,11 @@ def _commit_dict(commit: Commit, exclude: Sequence[str]) -> dict:
 
 def _change_dict(change: FileChange) -> dict:
     return {"path": change.path, "added": change.added, "deleted": change.deleted}
+
+
+def _anonymized(commits: list[Commit]) -> list[Commit]:
+    """Authors become author-<n>, numbered by first appearance, oldest commit first."""
+    aliases: dict[str, str] = {}
+    for commit in reversed(commits):
+        aliases.setdefault(commit.author, f"author-{len(aliases) + 1}")
+    return [replace(commit, author=aliases[commit.author]) for commit in commits]

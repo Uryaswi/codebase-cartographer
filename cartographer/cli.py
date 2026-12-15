@@ -118,6 +118,7 @@ def _run_export(args: argparse.Namespace, commits: list[Commit]) -> int:
         _read_sizes(root, paths),
         generated_at=date.today().isoformat(),
         exclude=args.exclude,
+        anonymize=args.anonymize,
     )
     print(report.format_export_json(doc))
     return 0

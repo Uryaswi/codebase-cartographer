@@ -45,3 +45,8 @@ FAILED tests/cli/test_export.py::test_anonymize_option_hides_author_names - A...
 FAILED tests/unit/test_export.py::test_anonymize_numbers_authors_by_first_appearance_oldest_first
 FAILED tests/unit/test_export.py::test_anonymized_document_contains_no_real_name
 3 failed, 80 passed in 5.09s
+
+=== /tdd-criterion v2 — #29 C1 AC3 — GREEN ===
+83 passed in 5.31s
+All checks passed!
+35 files already formatted
