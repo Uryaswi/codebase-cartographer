@@ -41,3 +41,6 @@
      × ignores files matching any exclude glob 0ms
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
       Tests  6 failed (6)
+
+=== W4 knowledge — GREEN ===
+      Tests  26 passed (26)
