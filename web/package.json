@@ -52,5 +52,8 @@
   },
   "engines": {
     "node": ">=24.15"
+  },
+  "overrides": {
+    "effect": "^3.22.6"
   }
 }

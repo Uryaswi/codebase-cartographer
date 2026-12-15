@@ -24,7 +24,7 @@ Next.js agent rules (this Next.js version differs from training data): @AGENTS.m
   `E2E_BASE_URL=<url>` runs against a deployed preview instead
 - `npm run db:migrate` (dev) / `npm run db:deploy` (CI, Vercel)
 - CI: `.github/workflows/web.yml` runs on every PR and push to main: lint + Prettier,
-  typecheck, Vitest with coverage (Postgres service, migrations applied), then Playwright E2E
+  `npm audit --audit-level=high`, typecheck, Vitest with coverage (Postgres service, migrations applied), then Playwright E2E
   against a production build. Any failing step fails the workflow
 
 ## Layout
@@ -46,6 +46,12 @@ Next.js agent rules (this Next.js version differs from training data): @AGENTS.m
 - Server code calls `requireUser()` from `src/lib/auth/session.ts` FIRST; it throws
   `UnauthenticatedError` before any DB access. Callback URLs go through `safeCallbackUrl()`
 - With `cacheComponents`, anything that reads the session or `searchParams` sits inside `<Suspense>`
+
+## Dependencies
+
+- Dependabot opens weekly grouped PRs for `web/` (npm). CI fails on high or critical advisories
+- `package.json` `overrides` pins `effect` to `^3.22.6` (GHSA-7589-6fvf-x4pw, a ReDoS pulled in by
+  `prisma` → `@prisma/config`). Remove it once Prisma ships a patched `@prisma/config`
 
 ## Conventions
 
