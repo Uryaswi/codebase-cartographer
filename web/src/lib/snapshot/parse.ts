@@ -17,6 +17,7 @@ export const MAX_PATH_LENGTH = 1024;
 type Json = Record<string, unknown>;
 
 export function parseSnapshot(text: string): ParseResult {
+  if (byteLength(text) > MAX_BYTES) return fail("document", "Document is larger than 5 MB.");
   let doc: unknown;
   try {
     doc = JSON.parse(text);
@@ -27,6 +28,9 @@ export function parseSnapshot(text: string): ParseResult {
   const errors: FieldError[] = [];
   if (doc.schema !== SCHEMA) errors.push({ field: "schema", message: `Expected "${SCHEMA}".` });
   if (!isIsoDate(doc.generated_at)) errors.push(dateError("generated_at"));
+  if (Array.isArray(doc.commits) && doc.commits.length > MAX_COMMITS) {
+    return fail("commits", "More than 50,000 commits.");
+  }
   const commits = readCommits(doc.commits, errors);
   const sizes = readSizes(doc.sizes, errors);
   if (errors.length > 0) return { ok: false, errors };
@@ -38,7 +42,9 @@ function readCommits(value: unknown, errors: FieldError[]): Commit[] {
     errors.push({ field: "commits", message: "Expected an array of commits." });
     return [];
   }
-  return value.map((raw, i) => readCommit(raw, `commits[${i}]`, errors));
+  const commits = value.map((raw, i) => readCommit(raw, `commits[${i}]`, errors));
+  const seen = new Set<string>();
+  return commits.filter((c) => !seen.has(c.hash) && seen.add(c.hash));
 }
 
 function readCommit(raw: unknown, at: string, errors: FieldError[]): Commit {
@@ -64,9 +70,7 @@ function readCommit(raw: unknown, at: string, errors: FieldError[]): Commit {
 
 function readChange(raw: unknown, at: string, errors: FieldError[]): FileChange {
   const ch: Json = isObject(raw) ? raw : {};
-  if (typeof ch.path !== "string") {
-    errors.push({ field: `${at}.path`, message: "Expected a string." });
-  }
+  if (!isSafePath(ch.path)) errors.push(pathError(`${at}.path`));
   for (const key of ["added", "deleted"] as const) {
     if (!isCount(ch[key])) errors.push(countError(`${at}.${key}`));
   }
@@ -79,9 +83,23 @@ function readSizes(value: unknown, errors: FieldError[]): Record<string, number>
     return {};
   }
   for (const [path, lines] of Object.entries(value)) {
-    if (!isCount(lines)) errors.push(countError(`sizes[${path}]`));
+    if (!isSafePath(path)) errors.push(pathError(`sizes[${path}]`));
+    else if (!isCount(lines)) errors.push(countError(`sizes[${path}]`));
   }
   return value as Record<string, number>;
+}
+
+/** Relative, no `..` segment, no NUL, at most 1024 characters (W1 AC3). */
+export function isSafePath(value: unknown): value is string {
+  if (typeof value !== "string" || value === "" || value.length > MAX_PATH_LENGTH) return false;
+  if (value.includes("\0")) return false;
+  if (/^([/\\]|[A-Za-z]:)/.test(value)) return false;
+  return !value.split(/[/\\]/).includes("..");
+}
+
+function byteLength(text: string): number {
+  // UTF-8 never uses fewer bytes than UTF-16 code units, so skip encoding when it cannot fit.
+  return text.length > MAX_BYTES ? text.length : new TextEncoder().encode(text).byteLength;
 }
 
 function isObject(value: unknown): value is Json {
@@ -100,6 +118,10 @@ function isIsoDate(value: unknown): boolean {
 
 function dateError(field: string): FieldError {
   return { field, message: "Expected a date as YYYY-MM-DD." };
+}
+
+function pathError(field: string): FieldError {
+  return { field, message: "Unsafe path: must be relative, without '..' or NUL, ≤ 1024 chars." };
 }
 
 function countError(field: string): FieldError {
