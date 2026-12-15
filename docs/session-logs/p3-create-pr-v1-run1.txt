@@ -1,0 +1,39 @@
+=== /create-pr v1 — real run 1 on branch feat/81-create-pr-skill (2026-12-15 12:04 PST) ===
+
+## Step 1: checks
+$ pytest -q
+3 failed, 112 passed in 7.06s
+$ ruff check .
+All checks passed!
+$ ruff format --check .
+43 files already formatted
+NOTE: v1 runs only the Python checks. Most PRs now change web/ (lint, typecheck, vitest are not run).
+
+## Step 2: push
+$ git remote get-url origin
+https://github.com/Uryaswi/codebase-cartographer.git
+$ git push -u origin HEAD
+NOT RUN: `.claude/settings.json` denies `Bash(git push *)`, so the skill cannot push.
+Also wrong target: `origin` is Uryaswi/codebase-cartographer, but since 2026-12-15 PRs go to the
+fork shanmeng/codebase-cartographer (remote `fork`), where CI secrets and Vercel live.
+
+## Step 1 failure, investigated
+3 failures in tests/hooks/test_hooks.py (format hook + Stop hook cases): in a git worktree there is
+no .venv, ruff/pytest are not on PATH, so the hooks skip and the assertions fail. Real bug in the
+test helper (it linked <checkout>/.venv). Fixed on this branch: link the running interpreter's venv.
+$ pytest -q   (after fix)
+115 passed
+
+## Step 3-4: PR body and gh pr create
+`gh pr create` without -R resolves the base repo from `origin` -> would open the PR on Uryaswi's repo.
+`Closes #81` would not link: the issue lives in Uryaswi/codebase-cartographer, the PR in the fork.
+The template has Python and Web sections; v1 gives no rule for which to fill.
+
+## Problems for v2
+1. Only Python checks; web changes unchecked.
+2. Pushes itself, but push is denied by project settings (by design: the human pushes).
+3. Hard-codes `origin`; this team now opens PRs on the fork.
+4. `gh pr create` without -R targets the wrong repository.
+5. `Closes #N` cannot close a cross-repo issue; needs `Refs owner/repo#N`.
+6. No security-reviewer run, though the DoD requires it.
+7. Worktree setup (no .venv, no node_modules) makes checks fail for environment reasons.
