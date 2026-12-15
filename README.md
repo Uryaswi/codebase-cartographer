@@ -45,6 +45,14 @@ workflows on every PR and push to `main`. Findings appear in the repository's **
 scanning** tab and as PR checks. The job fails when any finding has a CodeQL security-severity of
 7.0 or higher (high or critical), using `.github/scripts/sarif-gate.mjs`.
 
+## AI PR review
+
+`.github/workflows/ai-review.yml` runs `anthropics/claude-code-action` on every non-draft PR from
+this repository and posts one review comment in the C.L.E.A.R. format of
+[`clear-reviewer`](.claude/agents/clear-reviewer.md). It needs the `ANTHROPIC_API_KEY` repo secret.
+PRs from forks never get the secret (`pull_request` trigger) and are skipped. The reviewer can only
+read the code and run `gh pr diff/view/comment`; it cannot push, commit or approve.
+
 Docs: [PRD](docs/PRD.md) · [Architecture](docs/architecture.md) ·
 [Reflection](docs/REFLECTION.md) · [Annotated session log](docs/session-logs/annotated-session-log.md)
 
