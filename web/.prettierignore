@@ -1,0 +1,8 @@
+.next
+coverage
+playwright-report
+test-results
+node_modules
+src/generated
+package-lock.json
+prisma/migrations
