@@ -1,0 +1,54 @@
+=== /tdd-criterion v2 — #27 C1 AC1 carto export prints a carto-export/1 document — RED ===
+$ pytest -q
+FAILED tests/cli/test_export.py::test_export_prints_one_carto_export_document
+FAILED tests/unit/test_export.py::test_document_has_schema_date_commits_and_sizes
+FAILED tests/unit/test_export.py::test_empty_history_exports_empty_lists - Ke...
+3 failed, 71 passed in 4.45s
+
+=== /tdd-criterion v2 — #27 C1 AC1 — GREEN ===
+$ pytest -q && ruff check . && ruff format --check .
+74 passed in 4.44s
+All checks passed!
+34 files already formatted
+
+=== /tdd-criterion v2 — #27 C1 AC1 — REFACTOR (extract _commit_dict/_change_dict) ===
+74 passed in 4.38s
+All checks passed!
+34 files already formatted
+
+=== /tdd-criterion v2 — #28 C1 AC2 sizes only for files in the working tree — RED attempt ===
+$ pytest -q tests/cli/test_export.py
+2 passed in 0.57s
+Result: new test PASSES without code changes. The CLI reuses F2's _read_sizes(), which already skips deleted files.
+Per the skill (step 0/2: stop if already satisfied) no GREEN/REFACTOR commit; the test is kept as a regression test.
+
+=== /tdd-criterion v2 — #30 C1 AC4 excluded files absent from commits and sizes — RED ===
+$ pytest -q
+FAILED tests/cli/test_export.py::test_exclude_option_removes_matching_files
+FAILED tests/unit/test_export.py::test_excluded_files_are_absent_from_commits_and_sizes
+FAILED tests/unit/test_export.py::test_commit_touching_only_excluded_files_keeps_its_hash
+FAILED tests/unit/test_export.py::test_any_matching_glob_excludes - Assertion...
+4 failed, 75 passed in 4.96s
+
+=== /tdd-criterion v2 — #30 C1 AC4 — GREEN ===
+79 passed in 5.07s
+All checks passed!
+34 files already formatted
+
+=== /tdd-criterion v2 — #30 C1 AC4 — REFACTOR (one shared is_excluded in analysis/globs.py; was duplicated in hotspots, coupling, export) ===
+79 passed in 4.86s
+All checks passed!
+35 files already formatted
+
+=== /tdd-criterion v2 — #29 C1 AC3 --anonymize replaces author names — RED ===
+FAILED tests/cli/test_export.py::test_anonymize_option_hides_author_names - A...
+FAILED tests/unit/test_export.py::test_anonymize_numbers_authors_by_first_appearance_oldest_first
+FAILED tests/unit/test_export.py::test_anonymized_document_contains_no_real_name
+3 failed, 80 passed in 5.09s
+
+=== /tdd-criterion v2 — #29 C1 AC3 — GREEN ===
+83 passed in 5.31s
+All checks passed!
+35 files already formatted
+
+=== /tdd-criterion v2 — #29 C1 AC3 — REFACTOR skipped: _anonymized is 5 lines, pure, typed; nothing worth changing ===

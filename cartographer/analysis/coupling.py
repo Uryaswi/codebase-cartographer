@@ -3,9 +3,9 @@
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import replace
-from fnmatch import fnmatch
 from itertools import combinations
 
+from cartographer.analysis.globs import is_excluded
 from cartographer.models import Commit, CouplingResult
 
 
@@ -60,12 +60,8 @@ def _eligible_commits(
 
 
 def _without_excluded(commit: Commit, exclude: Sequence[str]) -> Commit:
-    changes = tuple(c for c in commit.changes if not _is_excluded(c.path, exclude))
+    changes = tuple(c for c in commit.changes if not is_excluded(c.path, exclude))
     return replace(commit, changes=changes)
-
-
-def _is_excluded(path: str, patterns: Sequence[str]) -> bool:
-    return any(fnmatch(path, pattern) for pattern in patterns)
 
 
 def _count_revisions_and_pairs(
