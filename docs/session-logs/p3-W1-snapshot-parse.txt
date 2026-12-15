@@ -1,0 +1,78 @@
+=== /tdd-criterion (web) — #31 W1 AC1 parse valid doc + #32 W1 AC2 field errors — RED ===
+$ npx vitest run tests/unit/snapshot
+     × returns commits, sizes and the generation date 8ms
+     × accepts an empty history 1ms
+     × rejects text that is not JSON 1ms
+     × rejects schema undefined 2ms
+     × rejects schema carto-export/2 0ms
+     × rejects schema 1 0ms
+     × rejects added = -1 0ms
+     × rejects added = 1.5 0ms
+     × rejects added = 3 0ms
+     × rejects added = null 0ms
+     × rejects a negative deleted count 0ms
+     × rejects size -1 0ms
+     × rejects size 2.5 0ms
+     × rejects size 10 0ms
+     × rejects date 2026-13-01 0ms
+     × rejects date 2026-02-30 0ms
+     × rejects date yesterday 0ms
+     × rejects date 20260101 0ms
+     × rejects a missing hash (undefined) 0ms
+     × rejects a missing hash () 0ms
+     × rejects a non-object document and non-array commits 0ms
+     × gives every error a human-readable message 0ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 22 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/snapshot/parse.test.ts > W1 AC1: parse a valid carto-export/1 document > returns commits, sizes and the generation date
+ FAIL  tests/unit/snapshot/parse.test.ts > W1 AC1: parse a valid carto-export/1 document > accepts an empty history
+ FAIL  tests/unit/snapshot/parse.test.ts > W1 AC2: field-specific validation errors > rejects text that is not JSON
+ FAIL  tests/unit/snapshot/parse.test.ts > W1 AC2: field-specific validation errors > rejects schema undefined
+ FAIL  tests/unit/snapshot/parse.test.ts > W1 AC2: field-specific validation errors > rejects schema carto-export/2
+ FAIL  tests/unit/snapshot/parse.test.ts > W1 AC2: field-specific validation errors > rejects schema 1
+ FAIL  tests/unit/snapshot/parse.test.ts > W1 AC2: field-specific validation errors > rejects added = -1
+ FAIL  tests/unit/snapshot/parse.test.ts > W1 AC2: field-specific validation errors > rejects added = 1.5
+ FAIL  tests/unit/snapshot/parse.test.ts > W1 AC2: field-specific validation errors > rejects added = 3
+ FAIL  tests/unit/snapshot/parse.test.ts > W1 AC2: field-specific validation errors > rejects added = null
+ FAIL  tests/unit/snapshot/parse.test.ts > W1 AC2: field-specific validation errors > rejects a negative deleted count
+ FAIL  tests/unit/snapshot/parse.test.ts > W1 AC2: field-specific validation errors > rejects size -1
+ FAIL  tests/unit/snapshot/parse.test.ts > W1 AC2: field-specific validation errors > rejects size 2.5
+ FAIL  tests/unit/snapshot/parse.test.ts > W1 AC2: field-specific validation errors > rejects size 10
+ FAIL  tests/unit/snapshot/parse.test.ts > W1 AC2: field-specific validation errors > rejects date 2026-13-01
+ FAIL  tests/unit/snapshot/parse.test.ts > W1 AC2: field-specific validation errors > rejects date 2026-02-30
+ FAIL  tests/unit/snapshot/parse.test.ts > W1 AC2: field-specific validation errors > rejects date yesterday
+
+=== #31/#32 W1 AC1+AC2 — GREEN ===
+$ npx vitest run tests/unit/snapshot && eslint && tsc
+      Tests  22 passed (22)
+typecheck + eslint clean
+
+=== #33 W1 AC3 unsafe paths + #34 AC4 oversized + #35 AC5 duplicate hashes — RED ===
+     × rejects a absolute POSIX path in commits 5ms
+     × rejects a absolute Windows path in commits 1ms
+     × rejects a parent segment path in commits 0ms
+     × rejects a leading parent path in commits 0ms
+     × rejects a NUL byte path in commits 0ms
+     × rejects a too long path in commits 0ms
+     × rejects an unsafe path used as a sizes key 0ms
+     × rejects a document over 5 MB without parsing it 9ms
+     × rejects more than 50,000 commits before validating them 807ms
+     × keeps the first commit with a given hash 1ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  10 failed | 28 passed (38)
+(fixed the byte-count test so it fails for the right reason)
+     × rejects a absolute POSIX path in commits 5ms
+     × rejects a absolute Windows path in commits 1ms
+     × rejects a parent segment path in commits 0ms
+     × rejects a leading parent path in commits 0ms
+     × rejects a NUL byte path in commits 0ms
+     × rejects a too long path in commits 0ms
+     × rejects an unsafe path used as a sizes key 0ms
+     × rejects a document over 5 MB without parsing it 8ms
+     × counts bytes, not characters 3ms
+     × rejects more than 50,000 commits before validating them 802ms
+     × keeps the first commit with a given hash 1ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  11 failed | 27 passed (38)
+
+=== #33/#34/#35 W1 AC3-AC5 — GREEN ===
+      Tests  38 passed (38)
