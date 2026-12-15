@@ -34,3 +34,8 @@ FAILED tests/unit/test_export.py::test_any_matching_glob_excludes - Assertion...
 79 passed in 5.07s
 All checks passed!
 34 files already formatted
+
+=== /tdd-criterion v2 — #30 C1 AC4 — REFACTOR (one shared is_excluded in analysis/globs.py; was duplicated in hotspots, coupling, export) ===
+79 passed in 4.86s
+All checks passed!
+35 files already formatted

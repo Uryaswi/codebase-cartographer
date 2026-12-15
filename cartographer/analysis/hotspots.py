@@ -2,8 +2,8 @@
 
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from fnmatch import fnmatch
 
+from cartographer.analysis.globs import is_excluded
 from cartographer.models import Commit, HotspotResult
 
 
@@ -46,11 +46,7 @@ def rank_hotspots(
             score=revs * sizes[path],
         )
         for path, revs in revisions.items()
-        if path in sizes and not _is_excluded(path, exclude)
+        if path in sizes and not is_excluded(path, exclude)
     ]
     results.sort(key=lambda r: (-r.score, r.path))
     return results[:top]
-
-
-def _is_excluded(path: str, patterns: Sequence[str]) -> bool:
-    return any(fnmatch(path, pattern) for pattern in patterns)
