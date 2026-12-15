@@ -72,3 +72,28 @@ def test_commit_touching_only_excluded_files_keeps_its_hash() -> None:
 def test_any_matching_glob_excludes() -> None:
     doc = build_export(COMMITS, {}, generated_at="x", exclude=["*.md", "a.py"])
     assert _paths(doc) == {"web/app.ts"}
+
+
+def _authors(doc: dict) -> list[str]:
+    return [c["author"] for c in doc["commits"]]
+
+
+def test_anonymize_numbers_authors_by_first_appearance_oldest_first() -> None:
+    commits = [  # newest first, as git log prints them
+        make_commit("c3", 3, "Ada", "a.py"),
+        make_commit("c2", 2, "Bob", "a.py"),
+        make_commit("c1", 1, "Cy", "a.py"),
+        make_commit("c0", 1, "Bob", "a.py"),
+    ]
+    doc = build_export(commits, {}, generated_at="x", anonymize=True)
+    assert _authors(doc) == ["author-3", "author-1", "author-2", "author-1"]
+
+
+def test_anonymize_off_keeps_names() -> None:
+    doc = build_export(COMMITS, {}, generated_at="x", anonymize=False)
+    assert _authors(doc) == ["Bob", "Ada"]
+
+
+def test_anonymized_document_contains_no_real_name() -> None:
+    doc = build_export(COMMITS, {}, generated_at="x", anonymize=True)
+    assert "Ada" not in str(doc) and "Bob" not in str(doc)

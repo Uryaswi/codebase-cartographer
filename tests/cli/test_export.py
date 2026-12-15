@@ -49,3 +49,10 @@ def test_exclude_option_removes_matching_files(
     paths = {c["path"] for x in doc["commits"] for c in x["changes"]}
     assert paths == {"a.py"}
     assert set(doc["sizes"]) == {"a.py"}
+
+
+def test_anonymize_option_hides_author_names(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    doc = run_export(repo, capsys, "--anonymize")
+    assert [c["author"] for c in doc["commits"]] == ["author-2", "author-1"]

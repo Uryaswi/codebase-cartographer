@@ -42,6 +42,9 @@ def build_parser() -> argparse.ArgumentParser:
     export.add_argument(
         "--exclude", nargs="+", action="extend", default=[], metavar="GLOB"
     )
+    export.add_argument(
+        "--anonymize", action="store_true", help="Replace author names."
+    )
     return parser
 
 

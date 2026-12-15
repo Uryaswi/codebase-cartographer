@@ -14,6 +14,7 @@ def build_export(
     *,
     generated_at: str,
     exclude: Sequence[str] = (),
+    anonymize: bool = False,
 ) -> dict:
     """carto-export/1: schema id, ISO generation date, commits, current sizes."""
     return {
