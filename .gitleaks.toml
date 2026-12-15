@@ -1,0 +1,13 @@
+# Gitleaks config (#87): the built-in rules, plus allowlists for known-safe values.
+# Used by the pre-commit hook (.pre-commit-config.yaml) and the CI scan (security.yml).
+title = "codebase-cartographer"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known-safe placeholders"
+paths = [
+  # Lockfiles hold integrity hashes, not secrets.
+  '''web/package-lock\.json''',
+]
