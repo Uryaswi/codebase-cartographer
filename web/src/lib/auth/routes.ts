@@ -9,7 +9,7 @@ export const SIGN_IN_PATH = "/signin";
 /** True for paths that need a session: every `/w` workspace route. */
 export function isProtectedPath(pathname: string): boolean {
   const path = pathname.split("?")[0];
-  return path === "/w" || path.startsWith("/w/");
+  return path === DEFAULT_SIGNED_IN_PATH || path.startsWith(`${DEFAULT_SIGNED_IN_PATH}/`);
 }
 
 /**
@@ -18,10 +18,12 @@ export function isProtectedPath(pathname: string): boolean {
  * default signed-in path.
  */
 export function safeCallbackUrl(raw: string | null | undefined): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) {
-    return DEFAULT_SIGNED_IN_PATH;
-  }
-  return raw;
+  return raw && isSameOriginPath(raw) ? raw : DEFAULT_SIGNED_IN_PATH;
+}
+
+/** `/path` is same-origin; `//host` and `/\host` are treated by browsers as other hosts. */
+function isSameOriginPath(value: string): boolean {
+  return value.startsWith("/") && !value.startsWith("//") && !value.startsWith("/\\");
 }
 
 /** The sign-in URL that returns the user to `pathnameAndSearch` afterwards. */

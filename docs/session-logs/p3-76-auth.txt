@@ -36,3 +36,15 @@ Functions    : 100% ( 5/5 )
 Lines        : 100% ( 13/13 )
 $ npm run lint && npm run format:check && npm run typecheck  -> clean
 $ CI=1 npx playwright test  -> 4 passed (auth.spec.ts x3, home.spec.ts x1)
+
+=== /tdd-criterion v2 (manual) — #76 GitHub sign-in — REFACTOR ===
+routes.ts: isProtectedPath reuses DEFAULT_SIGNED_IN_PATH; same-origin check extracted to isSameOriginPath().
+w/page.tsx: redirect uses DEFAULT_SIGNED_IN_PATH instead of a literal. Tests untouched.
+$ npm test -> 34 passed, coverage 100%; lint/format/typecheck clean; E2E 4 passed
+
+--- Friction for /tdd-criterion v3 (to fix in the skill) ---
+1. v2 hard-codes pytest/ruff; web needs npm test, lint, format:check, typecheck and Playwright.
+2. Area map only knows F2-F4; web issues are W1-W9 and #76 (auth) with modules under web/src/lib/<area>.
+3. Log path is hw5-<F>-<AC>.txt; P3 needs p3-<issue>-<slug>.txt.
+4. No guidance for E2E RED: needs a production build (CI=1) and env (AUTH_SECRET) to fail on assertions.
+5. Next 16 route types need 'next typegen' before tsc (added to npm run typecheck).

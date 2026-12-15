@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { UnauthenticatedError } from "@/lib/auth/guard";
-import { signInRedirectPath } from "@/lib/auth/routes";
+import { DEFAULT_SIGNED_IN_PATH, signInRedirectPath } from "@/lib/auth/routes";
 import { requireUser } from "@/lib/auth/session";
 
 import { signOutAction } from "./actions";
@@ -24,7 +24,7 @@ export default function WorkspacesPage() {
 async function SignedInPanel() {
   const user = await requireUser().catch((error: unknown) => {
     // The proxy already redirects; this guards against a session that expired since.
-    if (error instanceof UnauthenticatedError) redirect(signInRedirectPath("/w"));
+    if (error instanceof UnauthenticatedError) redirect(signInRedirectPath(DEFAULT_SIGNED_IN_PATH));
     throw error;
   });
   return (
