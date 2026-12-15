@@ -8,7 +8,9 @@ export default defineConfig({
   migrations: {
     path: "prisma/migrations",
   },
+  // Prisma CLI (migrate) needs a direct connection; Neon's pooled URL breaks advisory locks.
+  // Vercel's Neon integration sets DATABASE_URL_UNPOOLED; locally and in CI only DATABASE_URL exists.
   datasource: {
-    url: process.env["DATABASE_URL"],
+    url: process.env["DATABASE_URL_UNPOOLED"] ?? process.env["DATABASE_URL"],
   },
 });
