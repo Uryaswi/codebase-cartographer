@@ -40,3 +40,12 @@ def test_sizes_only_include_files_in_the_working_tree(
     doc = run_export(repo, capsys)
     assert "gone.py" not in doc["sizes"]
     assert any(c["path"] == "gone.py" for x in doc["commits"] for c in x["changes"])
+
+
+def test_exclude_option_removes_matching_files(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    doc = run_export(repo, capsys, "--exclude", "gone.*")
+    paths = {c["path"] for x in doc["commits"] for c in x["changes"]}
+    assert paths == {"a.py"}
+    assert set(doc["sizes"]) == {"a.py"}

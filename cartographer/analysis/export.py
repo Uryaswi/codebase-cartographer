@@ -1,6 +1,6 @@
 """Build the carto-export/1 document (pure: commits and sizes in, dict out)."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 
 from cartographer.models import Commit, FileChange
 
@@ -8,7 +8,11 @@ SCHEMA = "carto-export/1"
 
 
 def build_export(
-    commits: list[Commit], sizes: Mapping[str, int], *, generated_at: str
+    commits: list[Commit],
+    sizes: Mapping[str, int],
+    *,
+    generated_at: str,
+    exclude: Sequence[str] = (),
 ) -> dict:
     """carto-export/1: schema id, ISO generation date, commits, current sizes."""
     return {

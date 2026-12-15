@@ -39,6 +39,9 @@ def build_parser() -> argparse.ArgumentParser:
     coupling.add_argument("--json", action="store_true", help="Output JSON.")
     export = sub.add_parser("export", help="carto-export/1 JSON for the web app.")
     _add_repo(export)
+    export.add_argument(
+        "--exclude", nargs="+", action="extend", default=[], metavar="GLOB"
+    )
     return parser
 
 
