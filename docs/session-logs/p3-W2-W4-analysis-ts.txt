@@ -1,0 +1,49 @@
+=== #37-#39 W2 hotspots (TS port) — RED ===
+     × reports revisions, churn, current size and score = revisions × size 7ms
+     × counts a file listed twice in one commit as one revision 2ms
+     × breaks score ties by path ascending 1ms
+     × keeps only the top N (default 10) 1ms
+     × removes files matching any glob 0ms
+     × matches like Python fnmatch: * crosses directories, ? is one character 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/analysis/hotspots.test.ts > W2 AC1: hotspot revisions, churn, size, score > reports revisions, churn, current size and score = revisions × size
+     16|   it("reports revisions, churn, current size and score = revisions × s…
+      Tests  6 failed | 2 passed (8)
+
+=== W2 hotspots — GREEN ===
+      Tests  8 passed (8)
+
+=== #41-#46 W3 coupling (TS port) — RED ===
+     × counts each unordered pair once per commit, stored alphabetically 7ms
+     × produces every pair of a three-file commit 1ms
+     × degree = (200 × shared) // (revsA + revsB) 1ms
+     × rounds down 0ms
+     × drops commits touching more than maxChangesetSize files from revs and shared 1ms
+     × keeps a commit of exactly maxChangesetSize files (default 30) 2ms
+     × applies minShared (default 3) and minDegree (default 30) 0ms
+     × sorts by degree desc, shared desc, fileA asc, fileB asc 0ms
+     × removes excluded files before the changeset-size check 0ms
+     × flags pairs in different top-level directories; root files are module '.' 1ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/analysis/coupling.test.ts > W3 AC2: coupling degree > degree = (200 × shared) // (revsA + revsB)
+     30|   it("degree = (200 × shared) // (revsA + revsB)", () => {
+      Tests  10 failed | 1 passed (11)
+
+=== W3 coupling — GREEN ===
+      Tests  20 passed (20)
+
+=== #48-#51 W4 knowledge (TS port) — RED ===
+     × reports revs, authors, top author, top commits and share 6ms
+     × rounds share down and counts a file listed twice in a commit once 2ms
+     × picks the alphabetically smallest of tied authors 0ms
+     × keeps revs >= minRevs (default 3) and share >= minShare (default 80) 2ms
+     × sorts by share desc, revs desc, path asc 1ms
+     × ignores files matching any exclude glob 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  6 failed (6)
+
+=== W4 knowledge — GREEN ===
+      Tests  26 passed (26)
+
+=== REFACTOR: extract countChanges() from rankHotspots (no behavior change) ===
+      Tests  26 passed (26)
