@@ -97,7 +97,6 @@ async function runAgent(
       allowedTools: EXPLAIN_TOOLS,
       permissionMode: "dontAsk", // anything not pre-approved is denied, never auto-approved
       hooks: { PreToolUse: [{ hooks: [guardHook] }] }, // runs on every call, in every mode
-      canUseTool: async (name) => ({ behavior: "deny", message: `${name} is not allowed.` }),
       settingSources: [], // ignore the target repo's .claude settings, hooks and CLAUDE.md
       persistSession: false,
       maxTurns: 30,

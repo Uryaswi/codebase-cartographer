@@ -58,3 +58,15 @@ Trade-off: run 1's best finding (export.py <-> parse.ts contract, found by readi
 is no longer possible by design; that is the privacy rule's cost.
 Not done: declaring jiti as a direct devDependency (needs Grace's OK); SDK install size.
 Run 2 (the user runs it; it spends API credit) still to do.
+
+## Real run 2 (Grace ran it, metrics-only design)
+npm run explain -- --snapshot snapshot.json --repo .. --exclude 'docs/session-logs/*' \
+  --exclude 'web/package-lock.json' --out risk-report.md
+-> 11 files in the findings; tools used: get_history_summary x1, get_hotspot x4,
+   get_coupling_pair x2 (no other tool requested); 8 turns, USD 0.1202 (run 1: 12 turns, USD 0.2208).
+Report: p3-W8-explain-agent-report-run2.md, 849 words, 0 real names (anonymized snapshot).
+Without source access it still recommended the export.py <-> parse.ts contract test, from
+paths and coupling numbers. File descriptions are explicitly labelled as guesses.
+SDK warning CLAUDE_SDK_CAN_USE_TOOL_SHADOWED: allowedTools auto-approve before canUseTool.
+Expected: the PreToolUse hook is the real gate and dontAsk denies anything else, so the
+deny-all canUseTool was redundant and was removed.
