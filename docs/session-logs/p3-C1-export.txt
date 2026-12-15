@@ -15,3 +15,9 @@ All checks passed!
 74 passed in 4.38s
 All checks passed!
 34 files already formatted
+
+=== /tdd-criterion v2 — #28 C1 AC2 sizes only for files in the working tree — RED attempt ===
+$ pytest -q tests/cli/test_export.py
+2 passed in 0.57s
+Result: new test PASSES without code changes. The CLI reuses F2's _read_sizes(), which already skips deleted files.
+Per the skill (step 0/2: stop if already satisfied) no GREEN/REFACTOR commit; the test is kept as a regression test.

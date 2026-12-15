@@ -30,3 +30,13 @@ def test_export_prints_one_carto_export_document(
     assert doc["commits"][0]["date"] == "2026-01-02"
     assert doc["commits"][0]["changes"] == [{"path": "a.py", "added": 1, "deleted": 0}]
     assert doc["sizes"]["a.py"] == 3
+
+
+def test_sizes_only_include_files_in_the_working_tree(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (repo / "gone.py").unlink()
+    commit_files(repo, "Ada", "2026-01-03", {})
+    doc = run_export(repo, capsys)
+    assert "gone.py" not in doc["sizes"]
+    assert any(c["path"] == "gone.py" for x in doc["commits"] for c in x["changes"])
