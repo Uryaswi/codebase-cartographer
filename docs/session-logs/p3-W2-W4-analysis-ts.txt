@@ -1,0 +1,11 @@
+=== #37-#39 W2 hotspots (TS port) — RED ===
+     × reports revisions, churn, current size and score = revisions × size 7ms
+     × counts a file listed twice in one commit as one revision 2ms
+     × breaks score ties by path ascending 1ms
+     × keeps only the top N (default 10) 1ms
+     × removes files matching any glob 0ms
+     × matches like Python fnmatch: * crosses directories, ? is one character 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/analysis/hotspots.test.ts > W2 AC1: hotspot revisions, churn, size, score > reports revisions, churn, current size and score = revisions × size
+     16|   it("reports revisions, churn, current size and score = revisions × s…
+      Tests  6 failed | 2 passed (8)
