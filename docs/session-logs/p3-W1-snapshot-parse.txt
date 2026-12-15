@@ -40,3 +40,8 @@ $ npx vitest run tests/unit/snapshot
  FAIL  tests/unit/snapshot/parse.test.ts > W1 AC2: field-specific validation errors > rejects date 2026-13-01
  FAIL  tests/unit/snapshot/parse.test.ts > W1 AC2: field-specific validation errors > rejects date 2026-02-30
  FAIL  tests/unit/snapshot/parse.test.ts > W1 AC2: field-specific validation errors > rejects date yesterday
+
+=== #31/#32 W1 AC1+AC2 — GREEN ===
+$ npx vitest run tests/unit/snapshot && eslint && tsc
+      Tests  22 passed (22)
+typecheck + eslint clean
