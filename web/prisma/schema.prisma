@@ -1,0 +1,132 @@
+// Codebase Cartographer web app: data model.
+// Spec: issues #75 (models), #36 (Snapshot), #52 to #56 (roles), #60 and #61 (ownership, notes).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Workspace role. Admin manages the workspace, projects, members and
+/// snapshots. Member views, compares, claims files, writes notes and asks for
+/// explanations. The role table lives in `src/lib/auth/policy.ts` (W5).
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+/// What a note is attached to: one hotspot file, or one coupling pair.
+enum NoteTarget {
+  HOTSPOT
+  COUPLING
+}
+
+/// A signed-in person. Auth.js adapter tables (Account, Session) are added in #76.
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime  @default(now())
+
+  memberships Membership[]
+  snapshots   Snapshot[]
+  ownerships  Ownership[]
+  notes       Note[]
+}
+
+model Workspace {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+
+  memberships Membership[]
+  projects    Project[]
+}
+
+/// A user's role in one workspace. A user has at most one membership per workspace.
+model Membership {
+  id          String   @id @default(cuid())
+  role        Role     @default(MEMBER)
+  userId      String
+  workspaceId String
+  createdAt   DateTime @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, workspaceId])
+  @@index([workspaceId])
+}
+
+/// One analysed repository inside a workspace.
+model Project {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String
+  workspaceId String
+  createdAt   DateTime @default(now())
+
+  workspace  Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  snapshots  Snapshot[]
+  ownerships Ownership[]
+  notes      Note[]
+
+  @@unique([workspaceId, slug])
+}
+
+/// One uploaded `carto-export/1` document. `commits` and `sizes` hold the
+/// validated payload; the analyses (hotspots, coupling, knowledge) are computed
+/// from it on read, so threshold changes need no re-upload (#68).
+model Snapshot {
+  id           String   @id @default(cuid())
+  projectId    String
+  uploadedById String?
+  commits      Json
+  sizes        Json
+  commitCount  Int
+  generatedAt  DateTime
+  createdAt    DateTime @default(now())
+
+  project    Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  uploadedBy User?   @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([projectId, createdAt])
+}
+
+/// A member's claim on a file. One owner per file per project (#60).
+model Ownership {
+  id        String   @id @default(cuid())
+  projectId String
+  path      String
+  userId    String
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, path])
+}
+
+/// Plain-text note on a hotspot (`path`) or a coupling pair (`path` + `pairPath`).
+/// At most 2,000 characters; never rendered as HTML (#61).
+model Note {
+  id        String     @id @default(cuid())
+  projectId String
+  authorId  String
+  target    NoteTarget
+  path      String
+  pairPath  String?
+  body      String     @db.VarChar(2000)
+  createdAt DateTime   @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  author  User    @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, target, path])
+}
