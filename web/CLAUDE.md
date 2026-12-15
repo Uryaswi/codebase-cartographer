@@ -16,8 +16,10 @@ Next.js agent rules (this Next.js version differs from training data): @AGENTS.m
 
 ## Commands (run from `web/`)
 
-- `npm run lint` / `npm run format:check` / `npm run typecheck`
-- `npm test`: Vitest with v8 coverage; fails under 70% lines/branches/functions/statements
+- `npm run lint` / `npm run format:check` / `npm run typecheck` (runs `next typegen` first, for
+  `PageProps<"/route">` types)
+- `npm test`: Vitest with v8 coverage of `src/lib` and `src/components`; fails under 70%
+  lines/branches/functions/statements. Routes and Auth.js wiring are covered by Playwright
 - `npm run e2e`: Playwright; starts `next dev` locally, or `build && start` when `CI` is set.
   `E2E_BASE_URL=<url>` runs against a deployed preview instead
 - `npm run db:migrate` (dev) / `npm run db:deploy` (CI, Vercel)
@@ -30,6 +32,17 @@ Next.js agent rules (this Next.js version differs from training data): @AGENTS.m
 - `src/lib/db.ts`: the only Prisma client; import `db` from here
 - `prisma/schema.prisma`: data model; every change needs a migration in `prisma/migrations/`
 - `tests/unit/`: Vitest tests; `e2e/`: Playwright specs
+
+## Auth (#76)
+
+- Auth.js v5, GitHub provider, JWT sessions, Prisma adapter (creates `User` + `Account`)
+- `src/auth.config.ts`: shared config without the adapter (safe for the proxy);
+  `src/auth.ts`: full config exporting `auth`, `signIn`, `signOut`, `handlers`
+- `src/proxy.ts` (Next 16's renamed middleware) redirects anonymous `/w` and `/w/*` requests to
+  `/signin?callbackUrl=...`; rules live in `src/lib/auth/routes.ts`
+- Server code calls `requireUser()` from `src/lib/auth/session.ts` FIRST; it throws
+  `UnauthenticatedError` before any DB access. Callback URLs go through `safeCallbackUrl()`
+- With `cacheComponents`, anything that reads the session or `searchParams` sits inside `<Suspense>`
 
 ## Conventions
 
