@@ -22,6 +22,10 @@ Next.js agent rules (this Next.js version differs from training data): @AGENTS.m
   lines/branches/functions/statements. Routes and Auth.js wiring are covered by Playwright
 - `npm run e2e`: Playwright; starts `next dev` locally, or `build && start` when `CI` is set.
   `E2E_BASE_URL=<url>` runs against a deployed preview instead
+- `npm run test:mutation`: Stryker on `src/lib/analysis`, `src/lib/snapshot`, `src/lib/auth/policy.ts`;
+  fails under a 70% mutation score (also `.github/workflows/mutation.yml`)
+- `npm run explain -- --snapshot snapshot.json --repo ..`: Claude Agent SDK risk-report agent (local/CI only;
+  the SDK binary is too big for a Vercel function). Needs `ANTHROPIC_API_KEY` or a local Claude Code login
 - `npm run db:migrate` (dev) / `npm run db:deploy` (CI, Vercel)
 - CI: `.github/workflows/web.yml` runs on every PR and push to main: lint + Prettier,
   `npm audit --audit-level=high`, typecheck, Vitest with coverage (Postgres service, migrations applied), then Playwright E2E
@@ -32,9 +36,14 @@ Next.js agent rules (this Next.js version differs from training data): @AGENTS.m
 - `src/app/`: routes. Keep pages thin: load data, call `src/lib`, render
 - `src/lib/`: logic. Analysis and validation modules are PURE (no DB, no fetch, no clock)
   so they can be unit-tested and mutation-tested
+- `src/lib/analysis/`: pure TS ports of hotspots, coupling, knowledge (same formulas and ordering as the CLI)
+- `src/lib/snapshot/parse.ts`: `parseSnapshot()` validates `carto-export/1` (size, shape, safe paths)
+- `src/lib/auth/policy.ts`: `can(role, action)`, `authorize()`, `leavesNoAdmin()`
+- `src/lib/explain/`: pure briefing and tool guard for the explain-risks agent (`scripts/explain-risks.ts`)
+- `src/server/`: `server-only` code. `access.ts` has `requireRole()`/`requireRoleOr404()`; `actions/` has server actions
 - `src/lib/db.ts`: the only Prisma client; import `db` from here
 - `prisma/schema.prisma`: data model; every change needs a migration in `prisma/migrations/`
-- `tests/unit/`: Vitest tests; `e2e/`: Playwright specs
+- `tests/unit/`: Vitest tests; `tests/property/`: fast-check properties; `e2e/`: Playwright specs
 
 ## Auth (#76)
 
