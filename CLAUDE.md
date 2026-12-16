@@ -82,6 +82,18 @@ Feature plans live in `docs/plans/`.
 - Hooks are stdlib Python; tests in `tests/hooks/`. They need `.venv` (ruff, pytest) and
   `web/node_modules`; missing tools are skipped with a notice. Timeouts block.
 
+## Security: OWASP Top 10 (2025)
+Risk-to-control mapping with status: @docs/security/owasp-top10.md (the
+`security-reviewer` agent checks every diff against it).
+- A01 Broken Access Control: web server actions call `requireRole()`; non-members get 404.
+- A03 Supply chain: stdlib-only Python runtime, `npm audit` gate, Dependabot, lockfiles.
+- A04 Cryptographic failures: no secrets in code; Gitleaks pre-commit + CI; hooks block `.env*`.
+- A05 Injection: `subprocess` with argument lists only (never `shell=True`, only in
+  `gitlog.py`); Prisma queries; uploaded snapshots validated by `parseSnapshot()`.
+- A06 Insecure design: snapshot size/shape limits before any DB write.
+- A10 Exceptional conditions: git failures become `error: ...` + exit 1; auth fails closed.
+- Before every PR: run the `security-reviewer` agent and resolve its findings.
+
 ## Do
 - Run `pytest -q` after every change and report the result.
 - Read the relevant acceptance criterion in docs/PRD.md before writing tests.
