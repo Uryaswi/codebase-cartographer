@@ -155,3 +155,59 @@ def test_results_sorted_by_share_desc_then_revs_desc_then_path_asc() -> None:
     )
     results = analyze_knowledge(commits, min_revs=1, min_share=0)
     assert _paths(results) == ["z.py", "a.py", "b.py", "c.py"]
+
+
+# --- AC4: exclusions -----------------------------------------------------
+
+
+def _analyze_excluding(commits: list[Commit], *patterns: str) -> list[str]:
+    return sorted(
+        _paths(analyze_knowledge(commits, min_revs=1, min_share=0, exclude=patterns))
+    )
+
+
+MIXED_PATHS = [
+    make_commit("Ada", "src/app.py", "poetry.lock", "docs/guide.md"),
+    make_commit("Bob", "src/app.py", "README.md"),
+]
+
+
+def test_files_matching_an_exclude_glob_are_ignored() -> None:
+    assert _analyze_excluding(MIXED_PATHS, "*.lock") == [
+        "README.md",
+        "docs/guide.md",
+        "src/app.py",
+    ]
+
+
+def test_a_file_matching_any_of_several_globs_is_ignored() -> None:
+    assert _analyze_excluding(MIXED_PATHS, "*.lock", "docs/*") == [
+        "README.md",
+        "src/app.py",
+    ]
+
+
+def test_no_exclude_globs_keeps_every_file() -> None:
+    assert _analyze_excluding(MIXED_PATHS) == [
+        "README.md",
+        "docs/guide.md",
+        "poetry.lock",
+        "src/app.py",
+    ]
+
+
+def test_a_glob_matching_nothing_changes_nothing() -> None:
+    assert _analyze_excluding(MIXED_PATHS, "*.go") == _analyze_excluding(MIXED_PATHS)
+
+
+def test_excluding_one_file_leaves_other_files_statistics_unchanged() -> None:
+    results = analyze_knowledge(
+        MIXED_PATHS, min_revs=1, min_share=0, exclude=["*.lock", "docs/*"]
+    )
+    app = next(r for r in results if r.path == "src/app.py")
+    assert (app.revs, app.authors, app.share) == (2, 2, 50)
+
+
+def test_history_of_only_excluded_files_returns_no_results() -> None:
+    commits = [make_commit("Ada", "a.lock"), make_commit("Ada", "b.lock")]
+    assert _analyze_excluding(commits, "*.lock") == []

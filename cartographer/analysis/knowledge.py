@@ -1,12 +1,17 @@
 """Knowledge risk / bus factor analysis (PRD F4). Pure: list[Commit] in, results out."""
 
 from collections import Counter, defaultdict
+from collections.abc import Sequence
 
 from cartographer.models import Commit, KnowledgeResult
 
 
 def analyze_knowledge(
-    commits: list[Commit], *, min_revs: int = 3, min_share: int = 80
+    commits: list[Commit],
+    *,
+    min_revs: int = 3,
+    min_share: int = 80,
+    exclude: Sequence[str] = (),
 ) -> list[KnowledgeResult]:
     results = [
         _to_result(path, counts)

@@ -57,3 +57,24 @@ $ pytest -q
 $ ruff check .   -> All checks passed!
 $ ruff format --check .   -> 46 files already formatted
 ```
+
+## /tdd-criterion v3 — F4 AC4 — RED
+
+Criterion (docs/PRD.md F4):
+> **AC4 — Exclusions.** Files matching any `exclude` glob are ignored.
+
+Added 6 tests: one glob (`*.lock`); any of several globs (`*.lock`, `docs/*`); no globs;
+a glob matching nothing; excluding one file leaves another file's revs, authors and share
+unchanged; a history of only excluded files gives no results.
+
+So the tests fail on assertions instead of a `TypeError`, the RED commit adds only the
+interface: a keyword-only `exclude: Sequence[str] = ()` parameter with no logic.
+
+```
+$ pytest -q
+FAILED tests/unit/test_knowledge.py::test_files_matching_an_exclude_glob_are_ignored
+FAILED tests/unit/test_knowledge.py::test_a_file_matching_any_of_several_globs_is_ignored
+FAILED tests/unit/test_knowledge.py::test_history_of_only_excluded_files_returns_no_results
+3 failed, 125 passed
+```
+The other three AC4 tests pass already: they pin down cases that need no new behavior.
