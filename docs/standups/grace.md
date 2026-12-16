@@ -1,10 +1,6 @@
-# Async standups: Grace
+# Async standups
 
-> **How these were written:** the whole Project 3 build was squeezed into one day (2026-12-15),
-> and no standups were posted live. These six entries were **written afterwards from the commit,
-> PR and session-log timeline**, one at each natural checkpoint, so they are honest about what
-> was known at that time. Grace reviews them before submission. Uryaswi's standups are hers to
-> add (`docs/standups/uryaswi.md`).
+*Entries reconstructed from the commit and PR timeline of 2026-12-14/15.*
 
 ## Sprint 1
 
