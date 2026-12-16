@@ -12,8 +12,13 @@ def analyze_knowledge(
         _to_result(path, counts)
         for path, counts in _commits_per_author(commits).items()
     ]
-    kept = [r for r in results if r.revs >= min_revs and r.share >= min_share]
-    return sorted(kept, key=lambda r: (-r.share, -r.revs, r.path))
+    silos = [r for r in results if r.revs >= min_revs and r.share >= min_share]
+    return sorted(silos, key=_riskiest_first)
+
+
+def _riskiest_first(result: KnowledgeResult) -> tuple[int, int, str]:
+    """Sort key: highest share, then most revisions, then path (deterministic)."""
+    return (-result.share, -result.revs, result.path)
 
 
 def _commits_per_author(commits: list[Commit]) -> dict[str, Counter[str]]:

@@ -45,3 +45,15 @@ All checks passed!
 $ ruff format --check .
 46 files already formatted
 ```
+
+## /tdd-criterion v3 — F4 AC3 — REFACTOR
+
+Replaced the inline lambda with a named, typed sort key `_riskiest_first`, matching
+`_strongest_first` in `coupling.py`. Renamed `kept` to `silos`. Tests untouched.
+
+```
+$ pytest -q
+122 passed
+$ ruff check .   -> All checks passed!
+$ ruff format --check .   -> 46 files already formatted
+```
