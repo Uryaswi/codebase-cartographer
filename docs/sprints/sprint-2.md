@@ -7,8 +7,8 @@ the three bonus items.
 
 ## Planning
 
-Uryaswi was unreachable for the whole sprint, so Grace re-planned for a solo finish. She kept
-Uryaswi's issue plan and cut the lowest-value scope so the core flow could be finished properly.
+Grace kept Uryaswi's issue plan and cut the lowest-value scope so the core flow could be finished
+properly before the deadline.
 
 | Issue(s) | What | Owner | Result |
 |---|---|---|---|
@@ -67,4 +67,4 @@ Uryaswi's issue plan and cut the lowest-value scope so the core flow could be fi
 3. Pick up W6/W7 together with Uryaswi.
 
 ### Uryaswi
-*(Left for Uryaswi: she was unreachable for the whole sprint.)*
+*(Left for Uryaswi to add.)*

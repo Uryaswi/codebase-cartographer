@@ -28,8 +28,7 @@ The plan is the GitHub issue set in `Uryaswi/codebase-cartographer`:
 
 - PRs #99–#104 were opened between 00:46 and 09:07 PST and merged at 10:18–10:20 PST, each with
   CI green on Ubuntu.
-- **Blocker (during the sprint):** Uryaswi said in Slack that she would be on a ~13-hour flight and
-  unreachable until after the deadline. She owns the repository. Grace has write access but not
+- **Blocker (during the sprint):** Uryaswi owns the repository. Grace has write access but not
   admin, so she could not add repository secrets, connect Vercel or configure OAuth.
 - **Decision:** keep issues and PRs #99–#104 in the original repository. Fork to
   `shanmeng/codebase-cartographer` for everything that needs secrets or a deployment (CI
@@ -64,4 +63,4 @@ The plan is the GitHub issue set in `Uryaswi/codebase-cartographer`:
 3. Treat cancelled macOS jobs with no steps as infrastructure; Ubuntu is the signal.
 
 ### Uryaswi
-*(Left for Uryaswi: she was unreachable from that point until after the deadline.)*
+*(Left for Uryaswi to add.)*

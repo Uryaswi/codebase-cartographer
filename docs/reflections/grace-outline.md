@@ -9,8 +9,8 @@ own words, committed by you (#96).
    - Facts: 6 PRs in the original repo, 10 in the fork; production at
      codebase-cartographer-silk.vercel.app.
 
-2. **The hardest moment: finishing solo** (~120 words)
-   - Partner unreachable; the repo owner offline means no secrets, Vercel or OAuth.
+2. **The hardest moment** (~120 words)
+   - Write access without admin meant no secrets, Vercel or OAuth on the original repo.
    - The fork decision. What would you do differently on team setup? (Shared admin from day 1?)
 
 3. **What Claude Code was good at, and where I had to steer** (~120 words)

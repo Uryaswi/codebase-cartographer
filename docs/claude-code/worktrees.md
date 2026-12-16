@@ -87,8 +87,7 @@ Two more parallel pairs, each merged by its own PR:
 
 ## How the sessions were run (honest note)
 
-There is no screenshot of two Claude windows. Grace's partner was unreachable on the final day,
-so one Claude Code session drove all the worktrees, moving between them by absolute path. Long
+There is no screenshot of two Claude windows. One Claude Code session drove all the worktrees, moving between them by absolute path. Long
 jobs (test runs, Stryker, production builds) ran in one worktree while code was written in
 another. The writer/reviewer step ran as **separate background agent sessions**: the
 `clear-reviewer` and `security-reviewer` subagents. They reviewed one worktree's PR while the
