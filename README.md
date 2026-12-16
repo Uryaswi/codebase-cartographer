@@ -5,7 +5,8 @@ and **change coupling** (files that keep changing together, ⚠ when across modu
 Standard library only; Python 3.12+.
 
 **Project 3 links:** [Live app](https://codebase-cartographer-silk.vercel.app) ·
-[Video demo](https://youtu.be/Dmld0JnBt-0) · Blog post (coming soon)
+[Video demo](https://youtu.be/Dmld0JnBt-0) ·
+[Blog post](https://dev.to/grace_meng_c689a47c7b547a/your-git-history-knows-where-the-bugs-are-building-codebase-cartographer-with-claude-code-2a57)
 
 ```bash
 pip install -e ".[dev]"
