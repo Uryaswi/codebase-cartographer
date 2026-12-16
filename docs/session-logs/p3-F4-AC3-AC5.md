@@ -78,3 +78,20 @@ FAILED tests/unit/test_knowledge.py::test_history_of_only_excluded_files_returns
 3 failed, 125 passed
 ```
 The other three AC4 tests pass already: they pin down cases that need no new behavior.
+
+## /tdd-criterion v3 — F4 AC4 — GREEN
+
+`_commits_per_author` skips paths where `is_excluded(path, exclude)` is true. It uses the
+shared `cartographer/analysis/globs.py` helper, the same fnmatch rule as hotspots and
+coupling.
+
+```
+$ pytest -q   -> 128 passed
+$ ruff check .   -> All checks passed!
+$ ruff format --check .   -> 46 files already formatted
+```
+
+## /tdd-criterion v3 — F4 AC4 — REFACTOR
+
+Skipped. The change is a single guard that reuses the shared helper, and the functions are
+already small and typed. Nothing is worth changing without inventing structure.

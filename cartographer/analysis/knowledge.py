@@ -3,6 +3,7 @@
 from collections import Counter, defaultdict
 from collections.abc import Sequence
 
+from cartographer.analysis.globs import is_excluded
 from cartographer.models import Commit, KnowledgeResult
 
 
@@ -15,7 +16,7 @@ def analyze_knowledge(
 ) -> list[KnowledgeResult]:
     results = [
         _to_result(path, counts)
-        for path, counts in _commits_per_author(commits).items()
+        for path, counts in _commits_per_author(commits, exclude).items()
     ]
     silos = [r for r in results if r.revs >= min_revs and r.share >= min_share]
     return sorted(silos, key=_riskiest_first)
@@ -26,12 +27,15 @@ def _riskiest_first(result: KnowledgeResult) -> tuple[int, int, str]:
     return (-result.share, -result.revs, result.path)
 
 
-def _commits_per_author(commits: list[Commit]) -> dict[str, Counter[str]]:
+def _commits_per_author(
+    commits: list[Commit], exclude: Sequence[str]
+) -> dict[str, Counter[str]]:
     """For each file, how many commits each author made to it (once per commit)."""
     by_file: dict[str, Counter[str]] = defaultdict(Counter)
     for commit in commits:
         for path in {change.path for change in commit.changes}:
-            by_file[path][commit.author] += 1
+            if not is_excluded(path, exclude):
+                by_file[path][commit.author] += 1
     return by_file
 
 
