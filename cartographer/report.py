@@ -3,7 +3,7 @@
 import json
 from dataclasses import asdict
 
-from cartographer.models import Commit, CouplingResult, HotspotResult
+from cartographer.models import Commit, CouplingResult, HotspotResult, KnowledgeResult
 
 _HOTSPOT_COLUMNS = ("PATH", "REVISIONS", "CHURN", "SIZE", "SCORE")
 
@@ -75,6 +75,38 @@ def _coupling_line(cells: tuple[str, ...], widths: list[int], mark: str) -> str:
 
 
 def format_coupling_json(results: list[CouplingResult]) -> str:
+    return json.dumps([asdict(r) for r in results], indent=2)
+
+
+_KNOWLEDGE_COLUMNS = ("PATH", "REVS", "AUTHORS", "TOP AUTHOR", "SHARE")
+
+
+def format_knowledge_table(results: list[KnowledgeResult]) -> str:
+    """Aligned table: path and top author left-aligned, numbers right-aligned."""
+    if not results:
+        return "No knowledge silos found."
+    rows = [
+        (r.path, str(r.revs), str(r.authors), r.top_author, f"{r.share}%")
+        for r in results
+    ]
+    table = [_KNOWLEDGE_COLUMNS, *rows]
+    widths = [max(len(row[i]) for row in table) for i in range(5)]
+    return "\n".join(_knowledge_line(row, widths) for row in table)
+
+
+def _knowledge_line(cells: tuple[str, ...], widths: list[int]) -> str:
+    path, revs, authors, top_author, share = cells
+    parts = [
+        path.ljust(widths[0]),
+        revs.rjust(widths[1]),
+        authors.rjust(widths[2]),
+        top_author.ljust(widths[3]),
+        share.rjust(widths[4]),
+    ]
+    return "  ".join(parts)
+
+
+def format_knowledge_json(results: list[KnowledgeResult]) -> str:
     return json.dumps([asdict(r) for r in results], indent=2)
 
 

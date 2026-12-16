@@ -11,6 +11,7 @@ from cartographer import gitlog, report
 from cartographer.analysis.coupling import analyze_coupling
 from cartographer.analysis.export import build_export
 from cartographer.analysis.hotspots import rank_hotspots
+from cartographer.analysis.knowledge import analyze_knowledge
 from cartographer.models import Commit
 
 
@@ -37,6 +38,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--exclude", nargs="+", action="extend", default=[], metavar="GLOB"
     )
     coupling.add_argument("--json", action="store_true", help="Output JSON.")
+    knowledge = sub.add_parser("knowledge", help="Files only one person changes.")
+    _add_repo(knowledge)
+    knowledge.add_argument("--min-share", type=_percent, default=80, metavar="PCT")
+    knowledge.add_argument("--min-revs", type=_positive_int, default=3, metavar="N")
+    knowledge.add_argument(
+        "--exclude", nargs="+", action="extend", default=[], metavar="GLOB"
+    )
+    knowledge.add_argument("--json", action="store_true", help="Output JSON.")
     export = sub.add_parser("export", help="carto-export/1 JSON for the web app.")
     _add_repo(export)
     export.add_argument(
@@ -74,6 +83,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _run_hotspots(args, commits)
         if args.command == "coupling":
             return _run_coupling(args, commits)
+        if args.command == "knowledge":
+            return _run_knowledge(args, commits)
         if args.command == "export":
             return _run_export(args, commits)
     except subprocess.CalledProcessError as exc:
@@ -107,6 +118,20 @@ def _run_coupling(args: argparse.Namespace, commits: list[Commit]) -> int:
         print(report.format_coupling_json(results))
     else:
         print(report.format_coupling_table(results))
+    return 0
+
+
+def _run_knowledge(args: argparse.Namespace, commits: list[Commit]) -> int:
+    results = analyze_knowledge(
+        commits,
+        min_revs=args.min_revs,
+        min_share=args.min_share,
+        exclude=args.exclude,
+    )
+    if args.json:
+        print(report.format_knowledge_json(results))
+    else:
+        print(report.format_knowledge_table(results))
     return 0
 
 

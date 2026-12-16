@@ -95,3 +95,36 @@ $ ruff format --check .   -> 46 files already formatted
 
 Skipped. The change is a single guard that reuses the shared helper, and the functions are
 already small and typed. Nothing is worth changing without inventing structure.
+
+## F4 AC5 — `carto knowledge` (CLI, not TDD-critical)
+
+Criterion:
+> **AC5 (CLI, not TDD-critical).** `carto knowledge [--repo PATH] [--min-share PCT]
+> [--min-revs N] [--exclude GLOB ...] [--json]` prints a table (PATH, REVS, AUTHORS, TOP
+> AUTHOR, SHARE) or a JSON array.
+
+Like F3 AC7, this is a single `feat(cli)` commit. The CLI tests were still written first, in
+`tests/cli/test_knowledge.py` against a real temp git repo, and failed before the command
+existed:
+```
+carto: error: argument command: invalid choice: 'knowledge' (choose from summary, hotspots, coupling, export)
+```
+The tests cover the default-threshold table (including the share-exactly-80 row and the
+path tie-break), JSON fields, `--min-share`, `--min-revs`, `--exclude`, the empty message,
+and rejection of `--min-share 101`, `--min-share -1` and `--min-revs 0`.
+
+Implementation: `cli.py` adds the `knowledge` subparser (reusing `_percent` and
+`_positive_int`) and a thin `_run_knowledge`. `report.py` adds `format_knowledge_table`
+(path and author left-aligned, numbers right-aligned, share shown as `NN%`) and
+`format_knowledge_json` (via `dataclasses.asdict`).
+
+```
+$ pytest -q   -> 135 passed
+$ ruff check .   -> All checks passed!
+$ ruff format --check .   -> 47 files already formatted
+$ python -m cartographer knowledge --repo . --min-revs 2 | head -3
+PATH                                              REVS  AUTHORS  TOP AUTHOR        SHARE
+docs/session-logs/part3-tdd-test-runs.txt           12        1  Uryaswi Bhowmick   100%
+docs/session-logs/p3-C1-export.txt                  10        1  shanmeng           100%
+```
+README and the PRD's Interface block now list `carto knowledge`.
