@@ -1,4 +1,4 @@
-# Async standups: Grace
+# Async standups
 
 *Entries reconstructed from the commit and PR timeline of 2026-12-14/15.*
 
