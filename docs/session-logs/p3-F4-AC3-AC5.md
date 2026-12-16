@@ -31,3 +31,17 @@ FAILED tests/unit/test_knowledge.py::test_results_sorted_by_share_desc_then_revs
 ```
 All 5 fail on assertions. The empty and single-file tests pass already: they pin down the
 edges, and no behavior has to change for them.
+
+## /tdd-criterion v3 — F4 AC3 — GREEN
+
+`analyze_knowledge` keeps results with `revs >= min_revs and share >= min_share` and sorts
+them by `(-share, -revs, path)`.
+
+```
+$ pytest -q
+122 passed
+$ ruff check .
+All checks passed!
+$ ruff format --check .
+46 files already formatted
+```

@@ -8,10 +8,12 @@ from cartographer.models import Commit, KnowledgeResult
 def analyze_knowledge(
     commits: list[Commit], *, min_revs: int = 3, min_share: int = 80
 ) -> list[KnowledgeResult]:
-    return [
+    results = [
         _to_result(path, counts)
         for path, counts in _commits_per_author(commits).items()
     ]
+    kept = [r for r in results if r.revs >= min_revs and r.share >= min_share]
+    return sorted(kept, key=lambda r: (-r.share, -r.revs, r.path))
 
 
 def _commits_per_author(commits: list[Commit]) -> dict[str, Counter[str]]:
