@@ -1,0 +1,10 @@
+=== #68 W9 threshold controls from search params — RED ===
+     × reads the tab and every threshold 7ms
+     × clamps percentages to 0-100 and counts to 1-500 1ms
+     × splits exclude globs on commas, trims and drops empties (max 20) 1ms
+     × uses the first value when a param is repeated 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  4 failed | 2 passed (6)
+
+=== #68 — GREEN ===
+      Tests  6 passed (6)

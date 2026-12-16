@@ -149,9 +149,9 @@ def test_malformed_input_fails_closed(repo: Path) -> None:
 
 def _git_repo(path: Path) -> Path:
     subprocess.run(["git", "init", "-q"], cwd=path, check=True)
-    venv_bin = Path(__file__).resolve().parents[2] / ".venv"
-    if venv_bin.exists():
-        (path / ".venv").symlink_to(venv_bin)
+    # Point the temp repo's .venv at the interpreter running the tests, so ruff and
+    # pytest are found from any checkout (git worktrees have no .venv of their own).
+    (path / ".venv").symlink_to(Path(sys.executable).parent.parent)
     return path
 
 

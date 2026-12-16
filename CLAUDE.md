@@ -32,6 +32,8 @@ Feature plans live in `docs/plans/`.
   JSON for the web app; pure builder in `cartographer/analysis/export.py`)
 - CI (`.github/workflows/ci.yml`): lint, tests on Python 3.12/3.13 × Ubuntu/macOS,
   CLI smoke test on this repo, wheel build.
+- AI review (`.github/workflows/ai-review.yml`): claude-code-action posts one C.L.E.A.R.
+  comment per same-repo PR (needs the `ANTHROPIC_API_KEY` repo secret).
 
 ## Architecture decisions
 - Analysis code in `cartographer/analysis/` is PURE: `list[Commit]` in,

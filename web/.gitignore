@@ -54,3 +54,6 @@ next-env.d.ts
 # Stryker
 /reports/mutation
 /.stryker-tmp
+# explain-risks agent inputs/outputs (keep reviewed reports under docs/)
+/snapshot.json
+/risk-report.md
