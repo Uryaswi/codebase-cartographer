@@ -1,7 +1,6 @@
 # Your git history knows where the bugs are: building Codebase Cartographer with Claude Code
 
-*By Uryaswi Bhowmick and Grace Meng. Draft: Grace edits, then publishes on dev.to or Medium
-and puts the URL on issue #94 and in the README.*
+*By Uryaswi Bhowmick, Shan Meng, Jay Choudhary.*
 
 ## The problem: risk you can't see by reading code
 
