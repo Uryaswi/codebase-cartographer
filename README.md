@@ -10,6 +10,8 @@ carto summary   [--repo PATH]
 carto hotspots  [--repo PATH] [--top N] [--exclude GLOB ...] [--json]
 carto coupling  [--repo PATH] [--min-shared N] [--min-degree PCT]
                 [--max-changeset N] [--exclude GLOB ...] [--json]
+carto knowledge [--repo PATH] [--min-share PCT] [--min-revs N]
+                [--exclude GLOB ...] [--json]
 ```
 
 Example on `psf/requests` (excerpt):
