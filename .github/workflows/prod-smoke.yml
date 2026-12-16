@@ -1,0 +1,112 @@
+name: Production smoke test
+
+# Keeps checking that the live site works after every change reaches main (#71, #72).
+# Runs the read-only Playwright specs (home page, sign-in redirect) against the deployed URL.
+# They never sign in or write data, so they are safe to run against production.
+on:
+  # After a Vercel deployment finishes (preview or production), once Vercel is connected to this repo.
+  deployment_status:
+  # After every push to main: waits for the new deployment to go live, then tests it.
+  push:
+    branches: [main]
+  # Every hour, so an outage is caught even when nobody is pushing.
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: prod-smoke-${{ github.event_name }}
+  # Only a newer push supersedes an older one; scheduled runs and deployments never cancel each other.
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+permissions:
+  contents: read
+
+env:
+  # Set the repo variable PRODUCTION_URL to override; defaults to the URL in docs/web/PRD.md.
+  PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://codebase-cartographer-silk.vercel.app' }}
+
+jobs:
+  smoke:
+    name: Smoke - live site
+    # deployment_status fires for every state; only test finished, successful deployments.
+    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Pick the URL to test
+        env:
+          DEPLOY_URL: ${{ github.event.deployment_status.environment_url }}
+        run: |
+          url="$PRODUCTION_URL"
+          if [ -n "$DEPLOY_URL" ]; then
+            # Only Vercel deployment URLs; the whole-string match also rejects newlines,
+            # so nothing extra can be written into $GITHUB_ENV.
+            if [[ ! "$DEPLOY_URL" =~ ^https://[A-Za-z0-9.-]+\.vercel\.app/?$ ]]; then
+              echo "::error::Refusing to test unexpected deployment URL"
+              exit 1
+            fi
+            url="$DEPLOY_URL"
+          fi
+          echo "E2E_BASE_URL=$url" >> "$GITHUB_ENV"
+      - name: Wait for the site to respond (up to 5 minutes)
+        run: |
+          for i in $(seq 1 30); do
+            code=$(node -e 'fetch(process.env.E2E_BASE_URL,{redirect:"manual"}).then(r=>console.log(r.status)).catch(()=>console.log(0))')
+            echo "attempt $i: HTTP $code"
+            if [ "$code" -ge 200 ] && [ "$code" -lt 400 ]; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::$E2E_BASE_URL did not respond with 2xx/3xx within 5 minutes"
+          exit 1
+      - name: Give a new deployment time to roll out
+        if: github.event_name == 'push'
+        run: sleep 120
+      - name: Playwright smoke specs (read-only)
+        run: npx playwright test e2e/home.spec.ts e2e/auth.spec.ts
+        env:
+          CI: "true"
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: prod-smoke-report
+          path: web/playwright-report/
+          retention-days: 14
+
+  alert:
+    name: Open an issue when production is down
+    needs: smoke
+    # Scheduled and post-push runs only; a failed preview deployment is reported on its PR instead.
+    if: failure() && github.event_name != 'deployment_status'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the outage issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Production smoke test failing"
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number -q '.[0].number')
+          body="The production smoke test failed against $PRODUCTION_URL. Run: $RUN_URL"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
