@@ -1,5 +1,6 @@
 # #88: AI PR review with anthropics/claude-code-action, in C.L.E.A.R. format.
-# Secrets: ANTHROPIC_API_KEY (repo secret, set by the owner in GitHub settings).
+# Secrets: CLAUDE_CODE_OAUTH_TOKEN (repo secret from `claude setup-token`, set by the owner;
+# runs on the owner's Claude Enterprise seat, so every review counts against that seat).
 # Fork safety: `pull_request` (not pull_request_target), so PRs from forks get no
 # secrets; the job also skips them, and the action refuses forks by default.
 name: AI review
@@ -35,7 +36,7 @@ jobs:
       - name: Claude C.L.E.A.R. review
         uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           prompt: |
             REPO: ${{ github.repository }}
