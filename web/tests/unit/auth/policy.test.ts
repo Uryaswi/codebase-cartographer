@@ -62,3 +62,12 @@ describe("W5 AC3 (security): last Admin cannot be removed or demoted", () => {
     expect(leavesNoAdmin(1, "ADMIN", "ADMIN")).toBe(false);
   });
 });
+
+describe("authorize error messages (added after mutation testing)", () => {
+  it("a non-member gets a generic Not found, a Member gets the denied action", () => {
+    expect(() => authorize(null, "view")).toThrow(/^Not found$/);
+    expect(() => authorize("MEMBER", "snapshot:upload")).toThrow(
+      "Role MEMBER may not snapshot:upload",
+    );
+  });
+});

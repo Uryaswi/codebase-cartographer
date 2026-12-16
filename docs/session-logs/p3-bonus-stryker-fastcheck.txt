@@ -1,0 +1,70 @@
+=== Bonus: Stryker mutation testing + fast-check property tests (2026-12-15 12:17 PST) ===
+
+## Stryker run 1 (before new tests)
+All files 85.65% (399 killed, 1 timeout, 44 survived, 23 no coverage); globs.ts 62.07%, parse.ts 83.64%, policy.ts 94.59%
+globs.ts: character-class branch (lines 14-20) had NO test coverage.
+
+## New glob tests (from fnmatch semantics, checked against Python) — RED
+     × x[ ~ "x[" → true 2ms
+     × []] ~ "]" → true 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+SyntaxError: Invalid regular expression: /^x[$/s: Unterminated character class
+      Tests  2 failed | 18 passed (20)
+Python: fnmatch.fnmatchcase("x[", "x[") -> True; fnmatchcase("]", "[]]") -> True
+Bug 1: unclosed '[' builds an invalid RegExp -> SyntaxError. Exclude globs come from the URL (?exclude=x[), so any Member could crash the project page.
+Bug 2: ']' right after '[' (or '[!') must be a class member, as in fnmatch.
+
+## GREEN: classAt() follows fnmatch.translate; unclosed '[' is a literal
+      Tests  65 passed (65)
+
+## Stryker run 2 (after glob + policy tests and fix)
+               | % Mutation score |          |           |            |          |          |
+File           |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+---------------|--------|---------|----------|-----------|------------|----------|----------|
+All files      |  89.96 |   91.65 |      436 |         3 |         40 |        9 |        0 |
+ analysis      |  94.37 |   94.37 |      215 |         3 |         13 |        0 |        0 |
+  coupling.ts  |  95.52 |   95.52 |       64 |         0 |          3 |        0 |        0 |
+  globs.ts     |  92.41 |   92.41 |       70 |         3 |          6 |        0 |        0 |
+  hotspots.ts  |  96.55 |   96.55 |       28 |         0 |          1 |        0 |        0 |
+  knowledge.ts |  94.64 |   94.64 |       53 |         0 |          3 |        0 |        0 |
+ auth          | 100.00 |  100.00 |       37 |         0 |          0 |        0 |        0 |
+  policy.ts    | 100.00 |  100.00 |       37 |         0 |          0 |        0 |        0 |
+ snapshot      |  83.64 |   87.20 |      184 |         0 |         27 |        9 |        0 |
+  parse.ts     |  83.64 |   87.20 |      184 |         0 |         27 |        9 |        0 |
+---------------|--------|---------|----------|-----------|------------|----------|----------|
+04:20:56 (76100) INFO MutationTestReportHelper Final mutation score of 89.96 is greater than or equal to break threshold 70
+
+## Review of PR #9 (clear-reviewer + security-reviewer agents): reversed ranges still throw — RED
+     × [z-a] ~ "z" → false 2ms
+     × x[b-a]y ~ "xby" → false 0ms
+     × [!b-a] ~ "q" → true 0ms
+     × [--!] ~ "-" → false 0ms
+     × compiles ANY pattern without throwing (exclude globs come from the URL) 26ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+Counterexample: ["[[-!]"]
+Caused by: AssertionError: expected [Function] to not throw an error but 'SyntaxError: Invalid regular expressi…' was thrown
+"SyntaxError: Invalid regular expression: /^[[-!]$/s: Range out of order in character class"
+SyntaxError: Invalid regular expression: /^[z-a]$/s: Range out of order in character class
+SyntaxError: Invalid regular expression: /^x[b-a]y$/s: Range out of order in character class
+SyntaxError: Invalid regular expression: /^[^b-a]$/s: Range out of order in character class
+SyntaxError: Invalid regular expression: /^[--!]$/s: Range out of order in character class
+      Tests  5 failed | 43 passed (48)
+
+## GREEN: classAt()/rangeBody() port fnmatch.translate range handling (expectations checked against Python 3)
+      Tests  74 passed (74)
+
+## ReDoS on '*' (security-reviewer, pre-existing) — RED
+(vitest hung > 200 s on '*a*a*a*a*a*a*a*b' vs 'a'*1024: catastrophic backtracking confirmed; run stopped)
+## GREEN: stars joined like fnmatch.translate (lookahead + backreference = atomic group)
+'*a*a*a*a*a*a*a*b' vs 'a'*1024: now 0 ms (was > 200 s)
+      Tests  81 passed (81)
+
+## Stryker after the review fixes (run 3)
+All files 88.74% (511 mutants: 17 timeout, 58 survived). globs.ts 87.10% (145 mutants; the fnmatch port added code),
+policy.ts 100%, parse.ts 83.64%. Break threshold 70: pass.
+Suite: 181 tests (glob, 4,000-case fnmatch oracle, 14 properties) pass.
+
+## CodeQL js/incomplete-sanitization (2 high, globs.ts:70/:100) on PR #9
+Cause: escaping was split across replace() calls (backslash in escapeClass, then &~| and - elsewhere),
+which CodeQL cannot follow. Fix: escapeClass escapes \ ] [ ^ - & ~ | in one pass; the extra
+replace() calls are gone. 81 glob/oracle/property tests (incl. 4,000 fnmatch cases) unchanged: pass.
