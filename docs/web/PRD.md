@@ -27,7 +27,7 @@ at least one Admin.
 | W1 | Snapshot upload: validated before any write, field-specific errors, safe paths, 5 MB / 50k-commit limits | Done (fork PRs #6, #7) |
 | W2–W4 | TypeScript ports of hotspots, coupling and knowledge risk, with the same formulas and ordering as the CLI | Done (fork PR #5) |
 | W5 | Roles: `can(role, action)`, `requireRole()` before every read and write, last-Admin protection | Done (fork PRs #6, #7) |
-| W6 | Compare two snapshots | **Cut** (solo finish, see sprint 2) |
+| W6 | Compare two snapshots | **Cut** (time; see sprint 2) |
 | W7 | File ownership and notes | **Cut** |
 | W8 | "Explain this risk" with Claude (bonus) | Done as a Claude Agent SDK agent (fork PR #10) |
 | W9 | Workspace → project → dashboard tabs, URL threshold controls, accessibility, empty states | Done (fork PR #7) |

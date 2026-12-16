@@ -10,7 +10,7 @@ what the repo itself does not record: decisions, preferences and context. It com
 
 | Memory | Type | What it says (summary) | Written |
 |---|---|---|---|
-| `p3-project-context.md` | project | Team, repos (original + fork), deadline in PST (the machine clock is UTC+8), rubric-first goal, Vercel URL; "never write standups or sprint notes on Uryaswi's behalf" | 2026-12-15, updated when the solo/fork decision was made |
+| `p3-project-context.md` | project | Team, repos (original + fork), deadline in PST (the machine clock is UTC+8), rubric-first goal, Vercel URL; "never write standups or sprint notes on Uryaswi's behalf" | 2026-12-15, updated when the fork decision was made |
 | `no-claude-coauthor-trailer.md` | feedback | Commits carry **no** `Co-Authored-By: Claude` trailer; AI disclosure goes in the PR body | 2026-12-15, after Grace's correction |
 | `tdd-criterion-v3-reminder.md` | project | Remind Grace to iterate `/tdd-criterion` to a v3 for Vitest/TS when the first web TDD issue starts | 2026-12-15 |
 | `p3-standing-commit-permission.md` | feedback | Until the deadline, Claude may commit to feature branches without asking each time; pushes stay with Grace | 2026-12-15 ~12:45 PST |
@@ -72,6 +72,5 @@ exception and why it exists, so the next session doesn't have to guess which rul
   `git log` are never saved to memory.
 
 ## Partner evidence
-The issue asks for evidence from both partners. Uryaswi was unreachable on the final day (see
-[sprint 2](../sprints/sprint-2.md)), so this document has Grace's memory only. Uryaswi can add
-her own section with excerpts from her machine.
+The issue asks for evidence from both partners. This document has Grace's memory; Uryaswi can
+add her own section with excerpts from her machine.

@@ -4,7 +4,7 @@
 > and no standups were posted live. These six entries were **written afterwards from the commit,
 > PR and session-log timeline**, one at each natural checkpoint, so they are honest about what
 > was known at that time. Grace reviews them before submission. Uryaswi's standups are hers to
-> add (`docs/standups/uryaswi.md`); she was unreachable for most of the day.
+> add (`docs/standups/uryaswi.md`).
 
 ## Sprint 1
 
@@ -26,7 +26,7 @@
   Production deployed from the fork; GitHub sign-in works on
   https://codebase-cartographer-silk.vercel.app.
 - **Next:** sprint 2: hooks and review agents in parallel worktrees, then C1/W1–W5 with TDD.
-- **Blockers:** Uryaswi is unreachable until after the deadline (flight). Worked around it by
+- **Blockers:** no admin access to the original repository (secrets, Vercel). Worked around it by
   using the fork `shanmeng/codebase-cartographer` for secrets and deploys. Merging #99 with
   `--delete-branch` closed #100; fixed by re-pushing and retargeting.
 
