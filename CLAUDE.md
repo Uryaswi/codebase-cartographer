@@ -27,9 +27,13 @@ Feature plans live in `docs/plans/`.
 - CLI: `carto summary [--repo PATH]`,
   `carto hotspots [--repo PATH] [--top N] [--exclude GLOB ...] [--json]`,
   `carto coupling [--repo PATH] [--min-shared N] [--min-degree PCT] [--max-changeset N] [--exclude GLOB ...] [--json]`,
-  `carto knowledge [--repo PATH] [--min-share PCT] [--min-revs N] [--exclude GLOB ...] [--json]` (F4)
+  `carto knowledge [--repo PATH] [--min-share PCT] [--min-revs N] [--exclude GLOB ...] [--json]` (F4),
+  `carto export [--repo PATH] [--exclude GLOB ...] [--anonymize] > snapshot.json` (C1: carto-export/1
+  JSON for the web app; pure builder in `cartographer/analysis/export.py`)
 - CI (`.github/workflows/ci.yml`): lint, tests on Python 3.12/3.13 × Ubuntu/macOS,
   CLI smoke test on this repo, wheel build.
+- AI review (`.github/workflows/ai-review.yml`): claude-code-action posts one C.L.E.A.R.
+  comment per same-repo PR (needs the `ANTHROPIC_API_KEY` repo secret).
 
 ## Architecture decisions
 - Analysis code in `cartographer/analysis/` is PURE: `list[Commit]` in,
@@ -66,6 +70,29 @@ Feature plans live in `docs/plans/`.
   2. GREEN: minimum code to pass, commit `feat(coupling): GREEN - <criterion>`
   3. REFACTOR: improve without behavior change, tests stay green, commit
      `refactor(coupling): <what changed>`
+
+## Claude Code hooks (`.claude/settings.json`, scripts in `.claude/hooks/`)
+- PreToolUse `protect_files.py`: blocks Read/Edit/Write/Grep of `.env*` at any depth and
+  any case (not `.env.example`), edits to existing `prisma/migrations/**`, and lockfile
+  edits. Fails closed: malformed input blocks.
+- PostToolUse `format_lint.py`: after every Edit/Write, `ruff check --fix` + `ruff format`
+  on `.py`; Prettier + `eslint --fix` on `web/` TS/JS. Unfixable problems exit 2 back to Claude.
+- Stop `run_tests.py`: runs `npm test` (web changes) and `pytest -q` (Python changes) on
+  uncommitted work; failures block Claude from finishing.
+- Hooks are stdlib Python; tests in `tests/hooks/`. They need `.venv` (ruff, pytest) and
+  `web/node_modules`; missing tools are skipped with a notice. Timeouts block.
+
+## Security: OWASP Top 10 (2025)
+Risk-to-control mapping with status: @docs/security/owasp-top10.md (the
+`security-reviewer` agent checks every diff against it).
+- A01 Broken Access Control: web server actions call `requireRole()`; non-members get 404.
+- A03 Supply chain: stdlib-only Python runtime, `npm audit` gate, Dependabot, lockfiles.
+- A04 Cryptographic failures: no secrets in code; Gitleaks pre-commit + CI; hooks block `.env*`.
+- A05 Injection: `subprocess` with argument lists only (never `shell=True`, only in
+  `gitlog.py`); Prisma queries; uploaded snapshots validated by `parseSnapshot()`.
+- A06 Insecure design: snapshot size/shape limits before any DB write.
+- A10 Exceptional conditions: git failures become `error: ...` + exit 1; auth fails closed.
+- Before every PR: run the `security-reviewer` agent and resolve its findings.
 
 ## Do
 - Run `pytest -q` after every change and report the result.

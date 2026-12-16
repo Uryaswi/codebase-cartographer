@@ -1,0 +1,45 @@
+name: Mutation testing
+
+# Stryker on the pure web logic (analysis, snapshot validation, role policy).
+# Fails when the mutation score drops under 70% (stryker.config.mjs `break`).
+on:
+  push:
+    branches: [main]
+    paths: ["web/src/lib/**", "web/tests/**", "web/stryker.config.mjs", "web/package*.json"]
+  pull_request:
+    paths: ["web/src/lib/**", "web/tests/**", "web/stryker.config.mjs", "web/package*.json"]
+  workflow_dispatch:
+
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: web
+
+jobs:
+  stryker:
+    name: Stryker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run test:mutation
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutation-report
+          path: web/reports/mutation/
+          retention-days: 14

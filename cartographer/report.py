@@ -76,3 +76,8 @@ def _coupling_line(cells: tuple[str, ...], widths: list[int], mark: str) -> str:
 
 def format_coupling_json(results: list[CouplingResult]) -> str:
     return json.dumps([asdict(r) for r in results], indent=2)
+
+
+def format_export_json(doc: dict) -> str:
+    """The carto-export/1 document as compact, key-sorted JSON."""
+    return json.dumps(doc, sort_keys=True, separators=(",", ":"))
