@@ -4,6 +4,9 @@ Mine git history to find hidden risk: **hotspots** (large, frequently changed fi
 and **change coupling** (files that keep changing together, ⚠ when across modules).
 Standard library only; Python 3.12+.
 
+**Project 3 links:** [Live app](https://codebase-cartographer-silk.vercel.app) ·
+[Video demo](https://youtu.be/Dmld0JnBt-0) · Blog post (coming soon)
+
 ```bash
 pip install -e ".[dev]"
 carto summary   [--repo PATH]
