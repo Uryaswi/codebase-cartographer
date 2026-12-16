@@ -1,0 +1,33 @@
+# Session log: F4 AC3–AC5 (knowledge risk), built with /tdd-criterion v3
+
+Branch `feat/f4-knowledge`, cut from `origin/main` at `f71d1bd`, in a separate worktree.
+Issues: #24 (AC3), #25 (AC4), #26 (AC5).
+
+## /tdd-criterion v3 — F4 AC3 — RED
+
+Criterion (docs/PRD.md F4):
+> **AC3 — Thresholds and ordering.** Only files with `revs >= min_revs` (default 3) AND
+> `share >= min_share` (default 80) are returned, sorted by share desc, then revs desc, then
+> path asc.
+
+Added 7 tests to `tests/unit/test_knowledge.py`:
+- edge cases: empty history; a single file
+- threshold boundaries: `min_revs` at the limit (3) and one below it (2); `min_share` at the
+  limit (75) and one past it (76)
+- both thresholds together; the defaults (`3` / `80`, including share exactly 80)
+- ordering with all three tie-breakers, with the input in reverse of the expected order
+
+Earlier AC1/AC2 tests already pass permissive options (`min_revs=1, min_share=0`), so they
+don't depend on the new defaults.
+
+```
+$ pytest -q
+FAILED tests/unit/test_knowledge.py::test_min_revs_boundary_keeps_file_at_limit_and_drops_one_below
+FAILED tests/unit/test_knowledge.py::test_min_share_boundary_keeps_file_at_limit_and_drops_one_past
+FAILED tests/unit/test_knowledge.py::test_both_thresholds_must_hold - AssertionError
+FAILED tests/unit/test_knowledge.py::test_defaults_are_min_revs_3_and_min_share_80
+FAILED tests/unit/test_knowledge.py::test_results_sorted_by_share_desc_then_revs_desc_then_path_asc
+5 failed, 117 passed
+```
+All 5 fail on assertions. The empty and single-file tests pass already: they pin down the
+edges, and no behavior has to change for them.
